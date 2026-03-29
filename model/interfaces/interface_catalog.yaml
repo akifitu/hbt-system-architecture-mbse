@@ -1,0 +1,155 @@
+# Interface Catalog
+# Complete registry of all external and internal interfaces with
+# technical details, standards references, and verification methods.
+
+external_interfaces:
+  - id: IF-EXT-01
+    name: "RF Air Interface – UHF"
+    type: RF
+    boundary: external
+    from: "RF Transceiver Subsystem (LB-02)"
+    to: "Dismounted User / Vehicle Platform"
+    standard: "MIL-STD-188-141B, STANAG 4691"
+    frequency: "225-400 MHz"
+    bandwidth: "25 kHz / 1.25 MHz"
+    modulation: "BPSK, QPSK (waveform dependent)"
+    power_output: "5W (manpack), 20W (vehicular)"
+    connector: "TNC (manpack), N-type (vehicular)"
+    impedance: "50 Ω"
+    verification: "RF conducted test per MIL-STD-461G RE102"
+
+  - id: IF-EXT-02
+    name: "RF Air Interface – C-Band"
+    type: RF
+    boundary: external
+    from: "RF Transceiver Subsystem (LB-02)"
+    to: "High-capacity backbone link"
+    standard: "Proprietary wideband waveform"
+    frequency: "4.4-5.0 GHz"
+    bandwidth: "Up to 40 MHz"
+    modulation: "QPSK to 64-QAM (adaptive)"
+    power_output: "1W"
+    connector: "SMA"
+    impedance: "50 Ω"
+    verification: "Link budget validation + EMI test"
+
+  - id: IF-EXT-03
+    name: "Ethernet LAN Interface"
+    type: electrical
+    boundary: external
+    from: "Network & Routing Engine (LB-03)"
+    to: "Command Post LAN"
+    standard: "IEEE 802.3, 100BASE-TX / 1000BASE-T"
+    connector: "RJ-45 (MIL-DTL-38999 ruggedized)"
+    protocol: "IPv4 / IPv6"
+    data_rate: "100 Mbps / 1 Gbps"
+    verification: "Bit error rate test, interop with COTS switches"
+
+  - id: IF-EXT-04
+    name: "SATCOM IF Interface"
+    type: RF
+    boundary: external
+    from: "Waveform Processing Engine (LB-01)"
+    to: "SATCOM Terminal"
+    standard: "DVB-S2X"
+    frequency: "L-Band IF (950-2150 MHz)"
+    connector: "F-type / SMA"
+    data_rate: "Up to 10 Mbps"
+    verification: "Loopback test with modem simulator"
+
+  - id: IF-EXT-05
+    name: "Key Fill Interface"
+    type: electrical
+    boundary: external
+    from: "External KYK-13 / SDS device"
+    to: "Crypto & Key Management Module (LB-04)"
+    standard: "DS-102"
+    connector: "U-283/U"
+    protocol: "Serial key transfer"
+    verification: "Key load and zeroize functional test"
+
+  - id: IF-EXT-06
+    name: "GPS Antenna Interface"
+    type: RF
+    boundary: external
+    from: "GPS Constellation"
+    to: "PNT Module (LB-06)"
+    standard: "IS-GPS-200, IS-GPS-705"
+    frequency: "L1 1575.42 MHz, L2 1227.60 MHz"
+    connector: "SMA"
+    verification: "Time-to-first-fix test, position accuracy"
+
+  - id: IF-EXT-07
+    name: "Power Input – Battery"
+    type: electrical
+    boundary: external
+    from: "BB-2590 Battery"
+    to: "Power Management (LB-09)"
+    voltage: "10-32 VDC"
+    connector: "BA-5590/BB-2590 connector"
+    verification: "Voltage range test per MIL-STD-1275E"
+
+  - id: IF-EXT-08
+    name: "Power Input – Vehicle"
+    type: electrical
+    boundary: external
+    from: "Vehicle 28V Bus"
+    to: "Power Management (LB-09)"
+    voltage: "18-32 VDC (MIL-STD-1275E)"
+    connector: "MIL-DTL-38999"
+    verification: "Surge and spike test per MIL-STD-1275E"
+
+  - id: IF-EXT-09
+    name: "Audio Interface"
+    type: electrical
+    boundary: external
+    from: "Headset / Handset"
+    to: "User Interface (LB-08)"
+    standard: "MIL-STD-1379"
+    connector: "U-174/U or U-329/U"
+    impedance: "150 Ω (headset), 600 Ω (handset)"
+    verification: "Audio quality test (PESQ MOS ≥ 3.0)"
+
+internal_interfaces:
+  - id: IF-INT-01
+    name: "Digital Baseband Bus"
+    type: digital
+    from: "LB-01"
+    to: "LB-02"
+    standard: "JESD204B / LVDS"
+    data_rate: "200 Msps I/Q"
+    verification: "Eye diagram, BER < 1e-12"
+
+  - id: IF-INT-02
+    name: "Encrypted IP Backplane"
+    type: digital
+    from: "LB-01"
+    to: "LB-03 via LB-04"
+    standard: "Internal Ethernet"
+    data_rate: "1 Gbps"
+    verification: "Throughput and latency bench test"
+
+  - id: IF-INT-03
+    name: "VoIP Stream Bus"
+    type: digital
+    from: "LB-03"
+    to: "LB-05"
+    standard: "RTP/UDP"
+    data_rate: "2.4-64 kbps per stream"
+    verification: "End-to-end voice delay < 150 ms"
+
+  - id: IF-INT-04
+    name: "PNT Timing Bus"
+    type: digital
+    from: "LB-06"
+    to: "LB-01, LB-04"
+    standard: "1PPS + NMEA / proprietary"
+    verification: "Time accuracy < 100 ns to GPS"
+
+  - id: IF-INT-05
+    name: "System Management Bus"
+    type: digital
+    from: "LB-07"
+    to: "All blocks"
+    standard: "I2C / SPI / Internal REST"
+    verification: "BITE coverage > 95% of LRUs"

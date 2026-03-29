@@ -1,0 +1,109 @@
+# Operational Scenarios for Tactical Communications System
+# These describe mission-level use cases the system must support.
+
+scenarios:
+  - id: OPS-01
+    name: "Forward Operating Base (FOB) Voice & Data"
+    description: >
+      Provide secure voice and IP data connectivity between a FOB
+      command post and 4-6 dismounted patrols within a 10 km radius.
+    actors:
+      - FOB Command Post
+      - Patrol Leader (x4-6)
+      - Battalion TOC (remote)
+    operational_context: "Semi-urban, moderate terrain obstruction"
+    key_exchanges:
+      - name: "Voice Push-to-Talk"
+        from: Patrol Leader
+        to: FOB Command Post
+        data_type: encrypted_voice
+        latency_requirement_ms: 150
+      - name: "Blue Force Tracking"
+        from: Patrol Leader
+        to: Battalion TOC
+        data_type: position_report
+        update_rate_hz: 1
+      - name: "Mission Data Downlink"
+        from: FOB Command Post
+        to: Patrol Leader
+        data_type: map_overlay
+        bandwidth_kbps: 256
+
+  - id: OPS-02
+    name: "Convoy Movement with Mesh Relay"
+    description: >
+      Maintain communications during a 50 km convoy movement using
+      vehicle-mounted radios forming an ad-hoc mesh network.
+    actors:
+      - Lead Vehicle
+      - Convoy Vehicles (x8-12)
+      - Route Clearance Team
+      - Battalion TOC (remote via SATCOM)
+    operational_context: "Rural, highway, convoy spacing 100-500 m"
+    key_exchanges:
+      - name: "Convoy Voice Net"
+        from: Lead Vehicle
+        to: Convoy Vehicles
+        data_type: encrypted_voice
+        latency_requirement_ms: 200
+      - name: "Vehicle Status Telemetry"
+        from: Convoy Vehicles
+        to: Lead Vehicle
+        data_type: vehicle_status
+        update_rate_hz: 0.5
+      - name: "SATCOM Relay to TOC"
+        from: Lead Vehicle
+        to: Battalion TOC
+        data_type: situation_report
+        bandwidth_kbps: 64
+
+  - id: OPS-03
+    name: "Urban Operations – Multi-Floor Building Clearance"
+    description: >
+      Provide squad-level communications inside buildings with
+      severe RF propagation challenges. Requires body-worn radios
+      with relay capability.
+    actors:
+      - Squad Leader
+      - Fire Team Members (x8)
+      - Platoon Command Post (200 m away)
+    operational_context: "Dense urban, reinforced concrete structures"
+    key_exchanges:
+      - name: "Intra-Squad Voice"
+        from: Fire Team Members
+        to: Squad Leader
+        data_type: encrypted_voice
+        latency_requirement_ms: 100
+      - name: "Video Feed"
+        from: Squad Leader
+        to: Platoon Command Post
+        data_type: video_stream
+        bandwidth_kbps: 512
+      - name: "Relay Uplink"
+        from: Squad Leader
+        to: Platoon Command Post
+        data_type: aggregated_data
+        bandwidth_kbps: 1024
+
+  - id: OPS-04
+    name: "Cross-Domain Gateway – Coalition Interoperability"
+    description: >
+      Enable data exchange between national SECRET network and a
+      coalition MISSION SECRET network through a cross-domain solution
+      with content filtering and audit logging.
+    actors:
+      - National Network Operator
+      - Coalition Partner Node
+      - Security Officer
+    operational_context: "Fixed site or mobile TOC"
+    key_exchanges:
+      - name: "Filtered Data Transfer"
+        from: National Network Operator
+        to: Coalition Partner Node
+        data_type: filtered_messages
+        bandwidth_kbps: 128
+      - name: "Audit Log"
+        from: Security Officer
+        to: National Network Operator
+        data_type: audit_trail
+        update_rate_hz: 0.1

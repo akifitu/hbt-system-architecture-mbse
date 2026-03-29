@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 940" font-family="Segoe UI, system-ui, sans-serif">
+<rect width="900" height="940" fill="#0f172a"/>
+<text x="450" y="30" text-anchor="middle" fill="#38bdf8" font-size="18" font-weight="700">Interface Matrix (N²)</text>
+<text x="200" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 200, 200)">Waveform Processing Engine</text>
+<text x="280" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 280, 200)">RF Transceiver Subsystem</text>
+<text x="360" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 360, 200)">Network &amp; Routing Engine</text>
+<text x="440" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 440, 200)">Crypto &amp; Key Management Module</text>
+<text x="520" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 520, 200)">Voice Codec &amp; Services</text>
+<text x="600" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 600, 200)">Position, Navigation &amp; Timing (PNT)</text>
+<text x="680" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 680, 200)">System Management &amp; BITE</text>
+<text x="760" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 760, 200)">User Interface</text>
+<text x="840" y="200" text-anchor="end" fill="#94a3b8" font-size="9" transform="rotate(-45, 840, 200)">Power Management</text>
+<text x="150" y="254" text-anchor="end" fill="#94a3b8" font-size="9">Waveform Processing Engine</text>
+<rect x="160" y="210" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="240" y="210" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="280" cy="250" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="280" y="253" text-anchor="middle" fill="#38bdf8" font-size="7">LI-01</text>
+<rect x="320" y="210" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="360" cy="250" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="360" y="253" text-anchor="middle" fill="#38bdf8" font-size="7">LI-02</text>
+<rect x="400" y="210" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="440" cy="250" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="440" y="253" text-anchor="middle" fill="#38bdf8" font-size="7">LI-07</text>
+<rect x="480" y="210" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="210" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="600" cy="250" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="600" y="253" text-anchor="middle" fill="#38bdf8" font-size="7">LI-09</text>
+<rect x="640" y="210" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="210" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="210" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="334" text-anchor="end" fill="#94a3b8" font-size="9">RF Transceiver Subsystem</text>
+<rect x="160" y="290" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="200" cy="330" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="200" y="333" text-anchor="middle" fill="#38bdf8" font-size="7">LI-01</text>
+<rect x="240" y="290" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="290" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="400" y="290" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="290" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="290" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="600" cy="330" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="600" y="333" text-anchor="middle" fill="#38bdf8" font-size="7">LI-06</text>
+<rect x="640" y="290" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="290" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="290" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="414" text-anchor="end" fill="#94a3b8" font-size="9">Network &amp; Routing Engine</text>
+<rect x="160" y="370" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="200" cy="410" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="200" y="413" text-anchor="middle" fill="#38bdf8" font-size="7">LI-02</text>
+<rect x="240" y="370" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="370" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="400" y="370" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="370" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="520" cy="410" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="520" y="413" text-anchor="middle" fill="#38bdf8" font-size="7">LI-03</text>
+<rect x="560" y="370" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="370" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="680" cy="410" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="680" y="413" text-anchor="middle" fill="#38bdf8" font-size="7">LI-05</text>
+<rect x="720" y="370" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="370" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="494" text-anchor="end" fill="#94a3b8" font-size="9">Crypto &amp; Key Management Module</text>
+<rect x="160" y="450" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="200" cy="490" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="200" y="493" text-anchor="middle" fill="#38bdf8" font-size="7">LI-07</text>
+<rect x="240" y="450" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="450" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="400" y="450" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="450" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="450" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="450" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="450" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="450" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="574" text-anchor="end" fill="#94a3b8" font-size="9">Voice Codec &amp; Services</text>
+<rect x="160" y="530" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="240" y="530" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="530" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="360" cy="570" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="360" y="573" text-anchor="middle" fill="#38bdf8" font-size="7">LI-03</text>
+<rect x="400" y="530" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="530" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="530" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="530" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="530" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="760" cy="570" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="760" y="573" text-anchor="middle" fill="#38bdf8" font-size="7">LI-08</text>
+<rect x="800" y="530" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="654" text-anchor="end" fill="#94a3b8" font-size="9">Position, Navigation &amp; Timing (PNT)</text>
+<rect x="160" y="610" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="200" cy="650" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="200" y="653" text-anchor="middle" fill="#38bdf8" font-size="7">LI-09</text>
+<rect x="240" y="610" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="280" cy="650" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="280" y="653" text-anchor="middle" fill="#38bdf8" font-size="7">LI-06</text>
+<rect x="320" y="610" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="400" y="610" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="610" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="610" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="610" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="610" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="610" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="734" text-anchor="end" fill="#94a3b8" font-size="9">System Management &amp; BITE</text>
+<rect x="160" y="690" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="240" y="690" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="690" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<circle cx="360" cy="730" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="360" y="733" text-anchor="middle" fill="#38bdf8" font-size="7">LI-05</text>
+<rect x="400" y="690" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="690" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="690" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="690" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="690" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="760" cy="730" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="760" y="733" text-anchor="middle" fill="#38bdf8" font-size="7">LI-10</text>
+<rect x="800" y="690" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="814" text-anchor="end" fill="#94a3b8" font-size="9">User Interface</text>
+<rect x="160" y="770" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="240" y="770" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="770" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="400" y="770" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="770" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="520" cy="810" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="520" y="813" text-anchor="middle" fill="#38bdf8" font-size="7">LI-08</text>
+<rect x="560" y="770" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="770" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<circle cx="680" cy="810" r="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1"/>
+<text x="680" y="813" text-anchor="middle" fill="#38bdf8" font-size="7">LI-10</text>
+<rect x="720" y="770" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="770" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<text x="150" y="894" text-anchor="end" fill="#94a3b8" font-size="9">Power Management</text>
+<rect x="160" y="850" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="240" y="850" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="320" y="850" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="400" y="850" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="480" y="850" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="560" y="850" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="640" y="850" width="80" height="80" fill="#1e293b" stroke="#334155" stroke-width="0.5"/>
+<rect x="720" y="850" width="80" height="80" fill="#162032" stroke="#334155" stroke-width="0.5"/>
+<rect x="800" y="850" width="80" height="80" fill="#1a2744" stroke="#334155" stroke-width="0.5"/>
+</svg>

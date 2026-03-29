@@ -1,0 +1,69 @@
+# Stakeholder Needs for Tactical Communications System
+
+stakeholders:
+  - id: SH-01
+    name: Tactical Commander
+    role: End user at battalion/company level
+    needs:
+      - id: SN-01
+        text: "Reliable voice communications under all weather and terrain conditions"
+        priority: critical
+      - id: SN-02
+        text: "Real-time blue force tracking of all subordinate units"
+        priority: critical
+      - id: SN-03
+        text: "Ability to send/receive map overlays and operational graphics"
+        priority: high
+
+  - id: SH-02
+    name: Signal Officer
+    role: Communications planner and manager
+    needs:
+      - id: SN-04
+        text: "Automated frequency management and deconfliction"
+        priority: high
+      - id: SN-05
+        text: "Network health monitoring and fault isolation"
+        priority: high
+      - id: SN-06
+        text: "Rapid reconfiguration for changing mission profiles"
+        priority: medium
+
+  - id: SH-03
+    name: Dismounted Soldier
+    role: Individual end user carrying body-worn radio
+    needs:
+      - id: SN-07
+        text: "Lightweight, ergonomic form factor (< 1.5 kg)"
+        priority: critical
+      - id: SN-08
+        text: "Minimum 12-hour battery life under operational use"
+        priority: critical
+      - id: SN-09
+        text: "Single-button push-to-talk with minimal training"
+        priority: high
+
+  - id: SH-04
+    name: Maintenance Technician
+    role: Field-level maintenance and repair
+    needs:
+      - id: SN-10
+        text: "Built-in test (BIT) and fault reporting to LRU level"
+        priority: high
+      - id: SN-11
+        text: "Hot-swappable modules without full system restart"
+        priority: medium
+
+  - id: SH-05
+    name: Program Manager
+    role: Acquisition and lifecycle management
+    needs:
+      - id: SN-12
+        text: "Modular open systems approach for technology insertion"
+        priority: high
+      - id: SN-13
+        text: "Compliance with MIL-STD-810H environmental requirements"
+        priority: critical
+      - id: SN-14
+        text: "Interoperability with NATO STANAG 4691 waveforms"
+        priority: high

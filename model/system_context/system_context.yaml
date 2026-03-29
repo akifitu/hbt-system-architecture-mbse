@@ -1,0 +1,104 @@
+# System Context Model
+# Defines the system boundary, external actors, and their interfaces.
+
+system:
+  name: "Tactical Communications System (TCS)"
+  description: >
+    An integrated, software-defined tactical communications system
+    providing secure voice, data, and video services for dismounted,
+    mounted, and command-post echelons across multiple waveforms
+    and frequency bands.
+
+external_actors:
+  - id: EA-01
+    name: "Dismounted User"
+    type: human
+    interface_to_system: "Handheld/Body-worn Radio"
+
+  - id: EA-02
+    name: "Vehicle Platform"
+    type: system
+    interface_to_system: "Vehicular Radio Mount & Power Interface"
+
+  - id: EA-03
+    name: "Command Post Network"
+    type: system
+    interface_to_system: "Ethernet / IP Gateway"
+
+  - id: EA-04
+    name: "SATCOM Terminal"
+    type: system
+    interface_to_system: "IF / Baseband Interface"
+
+  - id: EA-05
+    name: "Coalition Partner Network"
+    type: system
+    interface_to_system: "Cross-Domain Gateway"
+
+  - id: EA-06
+    name: "GPS Constellation"
+    type: external_service
+    interface_to_system: "RF L1/L2 Signal"
+
+  - id: EA-07
+    name: "Network Management System"
+    type: system
+    interface_to_system: "SNMP / REST API"
+
+  - id: EA-08
+    name: "Crypto Key Management"
+    type: system
+    interface_to_system: "DS-102 / Key Fill Interface"
+
+boundary_interfaces:
+  - id: BI-01
+    name: "RF Air Interface"
+    direction: bidirectional
+    from: TCS
+    to: "[Dismounted User, Vehicle Platform]"
+    protocol: "Proprietary waveform / STANAG 4691"
+    frequency_bands: ["UHF 225-400 MHz", "L-Band 1350-1390 MHz", "C-Band 4.4-5.0 GHz"]
+
+  - id: BI-02
+    name: "IP Network Interface"
+    direction: bidirectional
+    from: TCS
+    to: Command Post Network
+    protocol: "Ethernet 802.3, IPv4/IPv6"
+    data_rate: "100 Mbps / 1 Gbps"
+
+  - id: BI-03
+    name: "SATCOM IF Interface"
+    direction: bidirectional
+    from: TCS
+    to: SATCOM Terminal
+    protocol: "L-Band IF, DVB-S2X"
+
+  - id: BI-04
+    name: "Cross-Domain Interface"
+    direction: bidirectional
+    from: TCS
+    to: Coalition Partner Network
+    protocol: "Filtered IP with guard"
+    security_level: "SECRET ↔ MISSION SECRET"
+
+  - id: BI-05
+    name: "PNT Interface"
+    direction: input
+    from: GPS Constellation
+    to: TCS
+    protocol: "GPS L1 C/A, L2C, M-code"
+
+  - id: BI-06
+    name: "Management Interface"
+    direction: bidirectional
+    from: Network Management System
+    to: TCS
+    protocol: "SNMPv3, REST/JSON"
+
+  - id: BI-07
+    name: "Key Fill Interface"
+    direction: input
+    from: Crypto Key Management
+    to: TCS
+    protocol: "DS-102 / SDS"

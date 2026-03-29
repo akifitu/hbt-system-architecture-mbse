@@ -1,0 +1,190 @@
+# Logical Architecture of Tactical Communications System
+# Decomposes the system into functional blocks with allocated functions.
+
+logical_blocks:
+  - id: LB-01
+    name: "Waveform Processing Engine"
+    description: >
+      Software-defined modem that implements multiple waveforms
+      (proprietary, STANAG 4691, mesh). Handles modulation/demod,
+      channel coding, and waveform scheduling.
+    allocated_functions:
+      - "Modulation / Demodulation"
+      - "Forward Error Correction"
+      - "Waveform Scheduling & MAC"
+      - "Adaptive Data Rate Selection"
+    interfaces: [LI-01, LI-02]
+
+  - id: LB-02
+    name: "RF Transceiver Subsystem"
+    description: >
+      Multi-band RF front-end covering UHF through C-band.
+      Provides transmit power amplification and low-noise receive.
+    allocated_functions:
+      - "RF Transmit Chain (PA, filtering)"
+      - "RF Receive Chain (LNA, down-conversion)"
+      - "Frequency Synthesis"
+      - "Antenna Interface & Switching"
+    interfaces: [LI-01, LI-06]
+
+  - id: LB-03
+    name: "Network & Routing Engine"
+    description: >
+      IP routing, mesh networking, QoS, and traffic management.
+      Implements MANET routing protocols and gateway functions.
+    allocated_functions:
+      - "IP Routing (OSPF, MANET OLSR)"
+      - "Quality of Service (DiffServ)"
+      - "NAT / Gateway Functions"
+      - "Mesh Topology Management"
+    interfaces: [LI-02, LI-03, LI-05]
+
+  - id: LB-04
+    name: "Crypto & Key Management Module"
+    description: >
+      Type-1 or equivalent encryption engine with embedded key
+      management. Handles COMSEC and TRANSEC.
+    allocated_functions:
+      - "Bulk Encryption / Decryption"
+      - "Key Storage & Zeroization"
+      - "Over-the-Air Rekeying (OTAR)"
+      - "TRANSEC Hopping Control"
+    interfaces: [LI-02, LI-04, LI-07]
+
+  - id: LB-05
+    name: "Voice Codec & Services"
+    description: >
+      Voice processing including codec (MELPe), PTT signaling,
+      conferencing, and priority preemption.
+    allocated_functions:
+      - "Voice Encoding / Decoding (MELPe 2400/1200)"
+      - "Push-to-Talk Signaling"
+      - "Talk Group Management"
+      - "Priority & Preemption"
+    interfaces: [LI-03, LI-08]
+
+  - id: LB-06
+    name: "Position, Navigation & Timing (PNT)"
+    description: >
+      GPS receiver with anti-jam capability. Provides time sync
+      for TDMA waveforms and position for blue force tracking.
+    allocated_functions:
+      - "GPS Signal Acquisition & Tracking"
+      - "Anti-Jam / Anti-Spoof Processing"
+      - "Time Distribution (1PPS, NTP)"
+      - "Position Reporting"
+    interfaces: [LI-06, LI-09]
+
+  - id: LB-07
+    name: "System Management & BITE"
+    description: >
+      Built-in test, configuration management, firmware update,
+      and SNMP agent for external NMS integration.
+    allocated_functions:
+      - "Built-In Test & Fault Reporting"
+      - "Configuration Management"
+      - "Firmware / Waveform Update"
+      - "SNMP Agent & REST API"
+    interfaces: [LI-05, LI-10]
+
+  - id: LB-08
+    name: "User Interface"
+    description: >
+      Physical and software interface to the operator. Includes
+      display, keypad, audio I/O, and remote control capability.
+    allocated_functions:
+      - "Display & Keypad Control"
+      - "Audio Input / Output"
+      - "Preset & Channel Selection"
+      - "Remote Control Interface"
+    interfaces: [LI-08, LI-10]
+
+  - id: LB-09
+    name: "Power Management"
+    description: >
+      Power conditioning, battery management, and power distribution.
+      Supports both battery and vehicle power sources.
+    allocated_functions:
+      - "DC-DC Conversion"
+      - "Battery Charge Management"
+      - "Power Sequencing & Protection"
+      - "Low-Battery Warning"
+    interfaces: [LI-11]
+
+logical_interfaces:
+  - id: LI-01
+    name: "Baseband ↔ RF Interface"
+    from: LB-01
+    to: LB-02
+    data: "Digital I/Q samples"
+    rate: "200 Msps"
+
+  - id: LI-02
+    name: "Modem ↔ Network Interface"
+    from: LB-01
+    to: LB-03
+    data: "IP packets (encrypted)"
+    rate: "Up to 100 Mbps"
+
+  - id: LI-03
+    name: "Network ↔ Voice Interface"
+    from: LB-03
+    to: LB-05
+    data: "VoIP RTP streams"
+    rate: "2.4-64 kbps per stream"
+
+  - id: LI-04
+    name: "Crypto Key Fill"
+    from: external
+    to: LB-04
+    data: "Crypto keys (DS-102)"
+    rate: "Event-driven"
+
+  - id: LI-05
+    name: "Management Plane"
+    from: LB-07
+    to: LB-03
+    data: "SNMP traps, config, REST"
+    rate: "Low bandwidth"
+
+  - id: LI-06
+    name: "PNT ↔ RF/Antenna Interface"
+    from: LB-06
+    to: LB-02
+    data: "GPS RF signal"
+    rate: "Continuous"
+
+  - id: LI-07
+    name: "Crypto ↔ Modem Interface"
+    from: LB-04
+    to: LB-01
+    data: "Encrypted bitstream"
+    rate: "Matched to waveform rate"
+
+  - id: LI-08
+    name: "Audio ↔ Voice Interface"
+    from: LB-08
+    to: LB-05
+    data: "PCM audio"
+    rate: "8-16 kHz sampling"
+
+  - id: LI-09
+    name: "PNT Data Bus"
+    from: LB-06
+    to: LB-01
+    data: "Time sync, position"
+    rate: "1 Hz position, 1PPS"
+
+  - id: LI-10
+    name: "UI ↔ Management"
+    from: LB-08
+    to: LB-07
+    data: "User commands, status display"
+    rate: "Event-driven"
+
+  - id: LI-11
+    name: "Power Distribution"
+    from: LB-09
+    to: all
+    data: "Regulated DC power"
+    rate: "Continuous"
