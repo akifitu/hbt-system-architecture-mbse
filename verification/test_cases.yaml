@@ -1,0 +1,608 @@
+---
+# Test Cases — Tactical Communications Node (TCN)
+# Version: 1.0 | Status: Approved
+# Standard: MIL-STD-810H, MIL-STD-461G, IEEE 802.3
+
+test_cases:
+
+  - id: TC-001
+    title: AES-256 Encryption Verification
+    objective: >
+      Verify that all voice and data traffic transmitted on any external
+      interface is encrypted with AES-256-CTR, and that no plaintext
+      traffic can be observed on any interface during active calls.
+    related_requirements:
+      - SR-001
+      - SUB-010
+    test_type: Functional
+    test_method: Automated + Inspection
+    test_environment: Lab bench with RF spectrum analyser and IP packet capture
+    preconditions:
+      - TCN in NORMAL mode
+      - Valid AES-256 key loaded in slot 0
+      - RF link established with a second TCN acting as reference receiver
+      - IP packet capture agent connected to ICD-002 SPAN port
+    procedure:
+      - step: 1
+        action: Initiate a voice call between TCN and reference node
+      - step: 2
+        action: >
+          Capture RF frames on spectrum analyser and decode raw bit stream
+          using known waveform parameters
+      - step: 3
+        action: >
+          Verify that decoded frame payload does not contain recognisable
+          voice (e.g., no periodic patterns consistent with PCM audio)
+      - step: 4
+        action: >
+          Simultaneously capture IP packets on ICD-002 and confirm all
+          RTP payloads are encrypted (non-deterministic byte patterns)
+      - step: 5
+        action: >
+          Transmit a known plaintext test pattern (0xDEADBEEF repeated)
+          as a data packet and confirm it does not appear in any captured frame
+      - step: 6
+        action: >
+          Remove AES key (zeroize slot 0) and verify TCN inhibits further
+          transmission (no-key lockout behaviour)
+    pass_criteria:
+      - Zero plaintext frames observed on any interface during encrypted session
+      - Known test pattern not recoverable from any captured interface data
+      - TCN halts transmission within 1 second of key removal
+      - Encryption latency measured at ≤500 µs per packet (oscilloscope timing)
+    estimated_duration_hours: 4
+
+  - id: TC-002
+    title: Voice Call Setup Time
+    objective: >
+      Verify that an encrypted voice call is established between two TCN nodes
+      within 3 seconds of operator PTT initiation under nominal link conditions.
+    related_requirements:
+      - SR-002
+      - SUB-008
+      - SUB-009
+    test_type: Performance
+    test_method: Automated timing measurement
+    test_environment: >
+      RF shielded enclosure with calibrated RF attenuator set to produce
+      SNR = 20 dB (nominal). Two TCN units on same network.
+    preconditions:
+      - Both TCN units in NORMAL mode
+      - Valid keys loaded on both units
+      - FHSS link established and stable
+    procedure:
+      - step: 1
+        action: >
+          Connect timestamping data logger to PTT input of Calling TCN
+          and to audio output of Receiving TCN
+      - step: 2
+        action: Press PTT on Calling TCN; start data logger
+      - step: 3
+        action: >
+          Data logger records: t₀ = PTT asserted; t₁ = SIP INVITE sent;
+          t₂ = SIP 200 OK received; t₃ = RTP audio first arrives at
+          Receiving TCN earpiece
+      - step: 4
+        action: Repeat 30 times across 3 different frequencies
+      - step: 5
+        action: Calculate mean, min, max, and 95th percentile call setup time
+    pass_criteria:
+      - 95th percentile call setup time ≤3.0 seconds
+      - No call setup failure in 30 attempts
+      - SIP signalling phase ≤1.5 seconds (SUB-009)
+      - Voice MOS score ≥3.5 measured via PESQ algorithm on recorded samples
+    estimated_duration_hours: 3
+
+  - id: TC-003
+    title: FHSS Hop Rate and Synchronisation
+    objective: >
+      Verify that the Radio Subsystem executes FHSS at ≥100 hops/second
+      across ≥30 MHz bandwidth and maintains hop synchronisation between
+      two networked TCN nodes.
+    related_requirements:
+      - SR-003
+      - SUB-001
+      - SUB-002
+    test_type: Performance
+    test_method: RF measurement
+    test_environment: >
+      RF anechoic chamber with calibrated spectrum analyser (Keysight N9030B
+      or equivalent), real-time spectrum capture capability, GPS-disciplined
+      clock for timing reference.
+    preconditions:
+      - TCN under test in NORMAL mode
+      - TRANSEC key loaded (generates hop pattern)
+      - Spectrum analyser triggered to capture hop transitions
+    procedure:
+      - step: 1
+        action: >
+          Connect RF output of TCN to spectrum analyser via calibrated
+          attenuator (30 dB); set analyser to zero-span mode at centre
+          frequency with 1 MHz RBW
+      - step: 2
+        action: >
+          Record 1000 consecutive hop transitions; measure actual hop
+          intervals using time marker function
+      - step: 3
+        action: >
+          Verify hop pattern spans 30 MHz minimum by sweeping analyser
+          across 225–512 MHz and mapping occupied frequencies
+      - step: 4
+        action: >
+          Configure two TCN units with same TRANSEC key; measure
+          synchronisation error between their hop transitions using
+          dual-channel oscilloscope
+    pass_criteria:
+      - Measured hop rate ≥100 hops/second (mean over 1000 transitions)
+      - Hop rate variation: ±5% of nominal (no hop period outliers >2σ)
+      - Frequency spread ≥30 MHz (confirmed by spectrum sweep)
+      - Hop synchronisation error ≤±1 hop period between two networked nodes
+      - Frequency band confined to 225–512 MHz (no out-of-band emissions >-60 dBc)
+    estimated_duration_hours: 6
+
+  - id: TC-004
+    title: Link Failover and Re-routing Time
+    objective: >
+      Verify that the TCN detects primary RF link failure within 5 seconds
+      and completes failover to an alternate route within 15 seconds.
+    related_requirements:
+      - SR-004
+      - SUB-005
+    test_type: Functional / Performance
+    test_method: Automated measurement with traffic generator
+    test_environment: >
+      Three TCN units forming a triangle network: DUT (Device Under Test),
+      Primary Peer (HQ), Alternate Relay. IP traffic generator and sniffer.
+    preconditions:
+      - DUT in NORMAL mode with active data stream to Primary Peer via direct link
+      - Alternate Relay within RF range of both DUT and Primary Peer
+      - OLSR routing table populated with both direct and relay paths
+    procedure:
+      - step: 1
+        action: >
+          Start continuous UDP traffic stream from DUT to Primary Peer;
+          record packet sequence numbers and timestamps at both ends
+      - step: 2
+        action: >
+          At t=0, power off Primary Peer (simulate node failure);
+          record t_fail = time of last received packet from Primary Peer
+      - step: 3
+        action: >
+          Monitor DUT routing logs; record:
+          t_detect = time OLSR declares link failed (3 missed HELLOs)
+          t_reroute = time DUT first transmits on alternate path to Relay
+          t_resume = time Primary Peer (now acting as virtual HQ via relay) receives first re-routed packet
+      - step: 4
+        action: Repeat test 10 times with randomised traffic loads
+    pass_criteria:
+      - t_detect − t_fail ≤5 seconds (100% of trials)
+      - t_resume − t_fail ≤15 seconds (100% of trials)
+      - Packet loss during failover ≤ number of packets in 15-second window
+      - No operator intervention required in any trial
+    estimated_duration_hours: 4
+
+  - id: TC-005
+    title: System Power-Up Time
+    objective: >
+      Verify that TCN achieves full operational readiness (ready to pass voice
+      and data traffic) within 90 seconds of power application from cold start.
+    related_requirements:
+      - SR-005
+    test_type: Performance
+    test_method: Timed measurement
+    test_environment: >
+      Lab bench, ambient temperature 20°C. TCN powered from calibrated
+      lab supply (28 VDC). Timestamping data logger on power input and
+      management interface.
+    preconditions:
+      - TCN at ambient temperature (cold start — no residual heat)
+      - Valid COMSEC keys pre-loaded from previous session (non-volatile storage)
+      - GPS simulator connected providing instant fix (to isolate GPS acquisition
+        from power-up timing)
+    procedure:
+      - step: 1
+        action: Apply 28 VDC to ICD-005; record t₀
+      - step: 2
+        action: >
+          Monitor management interface (SNMP) for system status transitions:
+          STARTUP → BIST_COMPLETE → KEYS_ACTIVE → NETWORK_JOINED → OPERATIONAL
+      - step: 3
+        action: >
+          At OPERATIONAL state, attempt to place voice call and send IP ping.
+          Record t_ready = time first voice call attempt succeeds.
+      - step: 4
+        action: Repeat test 5 times; record all times
+    pass_criteria:
+      - t_ready − t₀ ≤90 seconds in all 5 runs
+      - All BIST subtests pass in all 5 runs
+      - Voice call succeeds on first attempt after OPERATIONAL status
+      - IP ping succeeds with RTT ≤500 ms immediately after OPERATIONAL
+    estimated_duration_hours: 2
+
+  - id: TC-006
+    title: Physical Ergonomics Inspection
+    objective: >
+      Verify that TCN main unit does not exceed 12 kg gross weight, all
+      connectors are accessible without tools, and all cables use keyed
+      mil-spec connectors.
+    related_requirements:
+      - SR-006
+    test_type: Inspection
+    test_method: Physical measurement and inspection
+    test_environment: Open inspection table with calibrated scale
+    preconditions:
+      - TCN fully configured with battery, antenna, and all standard cables installed
+    procedure:
+      - step: 1
+        action: >
+          Weigh complete TCN unit with battery (BA-5590), all cables attached,
+          on calibrated scale. Record weight.
+      - step: 2
+        action: >
+          Inspect all external connectors: attempt to connect/disconnect each
+          connector without using any tools. Record pass/fail for each connector.
+      - step: 3
+        action: >
+          Inspect all cable connectors for keying features (physical keys,
+          colour coding, or labelling that prevents incorrect mating).
+          Attempt to mate each cable to wrong port and verify mechanical prevention.
+    pass_criteria:
+      - Gross weight ≤12.0 kg (measured on calibrated scale, ±50 g accuracy)
+      - All connectors accessible and operable without tools
+      - All connectors are physically keyed; wrong mating is not possible
+    estimated_duration_hours: 1
+
+  - id: TC-007
+    title: Crypto Key Load, Verify, and Zeroisation
+    objective: >
+      Verify that TCN correctly loads key material from AN/PYQ-10 via DS-101
+      interface, verifies key integrity, and zeroises all keys within
+      500 milliseconds of ZEROIZE command.
+    related_requirements:
+      - SR-007
+      - SUB-011
+      - SUB-012
+    test_type: Functional
+    test_method: Automated measurement
+    test_environment: >
+      Lab bench with AN/PYQ-10 SKL (or approved emulator), oscilloscope
+      on ZEROIZE signal line, and logic analyser on DS-101 serial interface.
+    preconditions:
+      - TCN in STARTUP or NORMAL mode
+      - Test key material prepared on AN/PYQ-10 (non-operational test keys)
+      - Key-switch in LOAD position
+    procedure:
+      - step: 1
+        action: Connect AN/PYQ-10 to DS-101 port; initiate key load sequence
+      - step: 2
+        action: Capture DS-101 transaction on logic analyser; verify challenge/response protocol
+      - step: 3
+        action: >
+          After key load complete, verify SHA-256 hash displayed by TCN
+          matches independently computed hash of loaded key material
+      - step: 4
+        action: >
+          Confirm COMSEC audit log records key load event with timestamp,
+          key ID, and operator credential
+      - step: 5
+        action: >
+          At a known time t₀, press front-panel ZEROIZE button;
+          oscilloscope monitors key register bus for voltage change
+      - step: 6
+        action: >
+          Measure time from ZEROIZE button press (t₀) to all key registers
+          reading zero (t_zero) using oscilloscope
+      - step: 7
+        action: >
+          Attempt to initiate an encrypted call immediately after zeroisation;
+          verify TCN refuses (no-key lockout)
+      - step: 8
+        action: Verify audit log records ZEROIZE event with timestamp
+    pass_criteria:
+      - DS-101 challenge/response protocol completes without error
+      - SHA-256 hash matches expected value (computed independently)
+      - t_zero − t₀ ≤500 milliseconds (oscilloscope measurement)
+      - TCN refuses encrypted transmission after zeroisation
+      - Both key load and zeroization events recorded in audit log with timestamps
+    estimated_duration_hours: 3
+
+  - id: TC-008
+    title: Anti-Jam Performance at J/S +20 dB
+    objective: >
+      Verify that TCN maintains ≥9.6 kbps data throughput under broadband
+      noise jamming at J/S = +20 dB measured at the antenna port.
+    related_requirements:
+      - SR-008
+      - SUB-003
+    test_type: Performance
+    test_method: RF measurement in controlled environment
+    test_environment: >
+      RF shielded enclosure. Calibrated broadband noise source (1 MHz to
+      512 MHz) connected to combiner at DUT antenna port. Reference TCN
+      node in separate shielded enclosure connected via calibrated
+      attenuator (simulating free-space path loss of 5 km).
+    preconditions:
+      - Two TCN units in NORMAL mode with active data link
+      - FHSS/DSSS waveform active
+      - IP traffic generator sending UDP at 64 kbps continuously
+      - J/S level verified at antenna port by power meter
+    procedure:
+      - step: 1
+        action: >
+          Without jamming, measure baseline UDP throughput and packet loss
+          over 60 seconds
+      - step: 2
+        action: >
+          Activate broadband noise source; set J/S = +10 dB at antenna port;
+          measure throughput and packet loss over 60 seconds
+      - step: 3
+        action: Increase J/S to +15 dB; repeat measurement
+      - step: 4
+        action: Increase J/S to +20 dB; measure throughput and packet loss over 120 seconds
+      - step: 5
+        action: Increase J/S to +25 dB; measure to characterise margin beyond requirement
+    pass_criteria:
+      - At J/S = +20 dB: sustained UDP throughput ≥9.6 kbps
+      - At J/S = +20 dB: packet loss ≤10% over 120 second measurement
+      - FHSS continues operating (no waveform crash) throughout test
+      - System does not require operator intervention during test
+    estimated_duration_hours: 6
+
+  - id: TC-009
+    title: COMSEC Rekey Without Voice Interruption
+    objective: >
+      Verify that a COMSEC rekey operation completes within 2 seconds and
+      causes no more than 200 ms audio dropout on active voice calls.
+    related_requirements:
+      - SR-009
+    test_type: Performance
+    test_method: Automated measurement with audio analyser
+    test_environment: >
+      Lab bench. Two TCN units in active voice call. Audio analyser (or
+      PESQ measurement tool) connected to handset audio output. Logic
+      analyser on Crypto Module rekey trigger line.
+    preconditions:
+      - Active MELPe 2400 voice call between two TCN units
+      - New test key material loaded and ready on AN/PYQ-10
+    procedure:
+      - step: 1
+        action: Begin audio recording on Receiving TCN handset output
+      - step: 2
+        action: On Sending TCN, initiate rekey sequence via AN/PYQ-10
+      - step: 3
+        action: >
+          Logic analyser records: t_start = rekey command issued;
+          t_end = rekey complete indication
+      - step: 4
+        action: >
+          Audio analyser identifies silence/dropout in recorded audio;
+          measures dropout start and end times
+      - step: 5
+        action: Repeat 5 times
+    pass_criteria:
+      - t_end − t_start ≤2 seconds (100% of trials)
+      - Audio dropout duration ≤200 ms (100% of trials)
+      - Voice call not dropped (SIP session remains active throughout)
+      - Audit log updated with rekey completion timestamp in all trials
+    estimated_duration_hours: 2
+
+  - id: TC-010
+    title: SINCGARS Waveform Interoperability
+    objective: >
+      Verify that TCN establishes a voice and data link with an AN/PRC-119
+      SINCGARS radio in both FH (frequency hopping) and SC (single channel) modes.
+    related_requirements:
+      - SR-010
+    test_type: Interoperability
+    test_method: Live interoperability test
+    test_environment: >
+      RF range or shielded room. One TCN unit, one AN/PRC-119 SINCGARS radio.
+      Same SINCGARS COMSEC key loaded on both.
+    preconditions:
+      - TCN SINCGARS waveform mode enabled
+      - Matching SINCGARS FH net parameters loaded on both units
+    procedure:
+      - step: 1
+        action: Configure both units for SINCGARS FH mode with matching net parameters
+      - step: 2
+        action: Initiate voice call from TCN to PRC-119; verify two-way audio
+      - step: 3
+        action: Switch both units to SINCGARS SC mode; repeat voice call
+      - step: 4
+        action: Send a 1000-byte data packet from TCN; verify receipt at PRC-119
+    pass_criteria:
+      - SINCGARS FH voice call established within 10 seconds
+      - SINCGARS SC voice call established within 5 seconds
+      - Two-way intelligible audio confirmed in both modes
+      - Data packet received with zero errors in SC mode
+    estimated_duration_hours: 4
+
+  - id: TC-011
+    title: IP Network Dual-Stack and OSPF Routing
+    objective: >
+      Verify that TCN routing subsystem operates in IPv4/IPv6 dual-stack mode,
+      exchanges OSPF routes with a network simulator, and correctly tags
+      traffic with IEEE 802.1Q VLAN headers.
+    related_requirements:
+      - SR-011
+      - SUB-006
+    test_type: Functional
+    test_method: Automated network test
+    test_environment: >
+      Lab bench. TCN connected to Cisco/Juniper test router via GbE.
+      Spirent or Ixia traffic generator/analyser on VLAN ports.
+    preconditions:
+      - TCN routing subsystem configured with test IPv4 and IPv6 addresses
+      - OSPF area 0 configured on TCN and test router
+      - VLAN 10/20/30/40 trunks configured on both ends
+    procedure:
+      - step: 1
+        action: Verify TCN advertises its IPv4 prefix via OSPFv2 to test router
+      - step: 2
+        action: Verify TCN advertises its IPv6 prefix via OSPFv3 to test router
+      - step: 3
+        action: Send IPv4 and IPv6 traffic via Spirent; verify correct routing
+      - step: 4
+        action: Capture frames on trunk link; verify 802.1Q VLAN tags present
+      - step: 5
+        action: Verify DSCP markings on voice (VLAN 10) and data (VLAN 20) packets
+    pass_criteria:
+      - OSPF adjacency established within 30 seconds on both IPv4 and IPv6
+      - All IPv4 and IPv6 routes correctly forwarded with zero misrouted packets
+      - 802.1Q VLAN tags present on all trunk frames
+      - Voice VLAN (VLAN 10) tagged with DSCP EF (46)
+    estimated_duration_hours: 3
+
+  - id: TC-012
+    title: Battery Endurance — 72-Hour Test
+    objective: >
+      Verify that TCN operates continuously for 72 hours on a fully charged
+      BA-5590 battery at the nominal duty cycle (20% Tx / 30% Rx / 50% idle)
+      without degraded RF or throughput performance.
+    related_requirements:
+      - SR-012
+    test_type: Endurance
+    test_method: Long-duration automated test
+    test_environment: >
+      Temperature-controlled chamber (20°C ±2°C). TCN on BA-5590 battery.
+      Automated traffic generator maintaining duty cycle. RF link to reference node.
+    preconditions:
+      - Fully charged BA-5590 battery (manufacturer-rated capacity)
+      - Automated duty cycle controller configured
+      - Automated test script monitoring throughput and Tx power every 60 seconds
+    procedure:
+      - step: 1
+        action: Start automated test script; record t_start
+      - step: 2
+        action: >
+          Test script cycles: 20% of each 10-minute window at full Tx power
+          (transmitting UDP traffic), 30% in receive-only, 50% in idle (no Tx, no Rx)
+      - step: 3
+        action: >
+          Every 60 seconds, record: battery voltage, Tx power, throughput,
+          and packet loss
+      - step: 4
+        action: >
+          Test continues until battery cutoff (10.5 V) or 72 hours, whichever first.
+          Record t_end.
+    pass_criteria:
+      - Battery endurance ≥72 hours (t_end − t_start ≥72 hours)
+      - Tx power and throughput remain at nominal values throughout
+      - Low battery alarm (11.5 V) asserted before battery cutoff
+      - No service degradation observed before low battery alarm
+    estimated_duration_hours: 75
+
+  - id: TC-013
+    title: Hot-Swap Battery Module
+    objective: >
+      Verify that replacing the primary battery while on secondary/vehicle power
+      causes no service interruption, and switchover completes within 50 ms.
+    related_requirements:
+      - SR-013
+    test_type: Functional / Performance
+    test_method: Measurement with oscilloscope
+    test_environment: >
+      Lab bench. TCN operating on BA-5590 primary battery with vehicle
+      power (28 VDC) as secondary source. Active voice call and data stream.
+      Oscilloscope monitoring 12 VDC internal bus voltage.
+    preconditions:
+      - TCN in NORMAL mode with active voice call and data stream
+      - Vehicle 28 VDC secondary source connected
+    procedure:
+      - step: 1
+        action: Start oscilloscope trigger on 12 VDC bus voltage drop <11.5 V
+      - step: 2
+        action: Remove BA-5590 primary battery abruptly (simulate field replacement)
+      - step: 3
+        action: >
+          Oscilloscope records bus voltage during swap.
+          Measure: t_drop = time for bus voltage to drop, t_recover = time to return
+          to >12 V, voltage_min = minimum bus voltage during swap
+      - step: 4
+        action: Verify voice call is still active and data stream shows no gap
+      - step: 5
+        action: Install fresh BA-5590; verify system switches back to battery
+      - step: 6
+        action: Repeat 5 times
+    pass_criteria:
+      - t_recover − t_drop ≤50 ms in all 5 trials
+      - 12 VDC bus voltage never drops below 10.5 V during swap
+      - Voice call active throughout (no call drop)
+      - Data stream packet loss = 0 in all trials
+    estimated_duration_hours: 2
+
+  - id: TC-014
+    title: MANET Mesh Self-Healing
+    objective: >
+      Verify that a 5-node TCN mesh network automatically routes around
+      a failed node within 30 seconds using OLSR protocol.
+    related_requirements:
+      - SR-014
+      - SUB-004
+    test_type: Functional / Performance
+    test_method: Network emulation measurement
+    test_environment: >
+      5 TCN units forming a ring mesh topology: A - B - C - D - E - A.
+      DUT = Node A. Destination = Node D (2 hops via B-C or 2 hops via E).
+      Active UDP data stream from A to D.
+    preconditions:
+      - All 5 nodes in NORMAL mode with OLSR routing active
+      - Active data stream from A to D via shortest path A-B-C-D
+    procedure:
+      - step: 1
+        action: >
+          Start UDP traffic from Node A to Node D; record packet sequence numbers
+      - step: 2
+        action: Power off Node B at t=0 (simulate node destruction)
+      - step: 3
+        action: >
+          Record: t_last_B = last packet via B received at D;
+          t_reroute = first packet via alternate path (A-E-D) received at D
+      - step: 4
+        action: Verify routing table on Node A shows path via A-E-D after reroute
+      - step: 5
+        action: Repeat with different failed nodes (C, D's second path)
+    pass_criteria:
+      - t_reroute − t_last_B ≤30 seconds (100% of trials)
+      - No operator intervention during rerouting
+      - Correct alternate path installed in routing table
+      - Data stream resumes after rerouting (no permanent loss)
+    estimated_duration_hours: 4
+
+  - id: TC-015
+    title: GPS Position Accuracy and Time Synchronisation
+    objective: >
+      Verify that TCN provides GPS position accuracy to within 10 metres CEP
+      and UTC time synchronisation to within 1 microsecond.
+    related_requirements:
+      - SR-015
+      - SUB-007
+    test_type: Performance
+    test_method: Measurement against reference
+    test_environment: >
+      Outdoor site with clear sky view, or GPS constellation simulator.
+      Reference position known to ±0.1 m (surveyed).
+      Reference time standard: GPS-disciplined oscillator (±10 ns accuracy).
+    preconditions:
+      - TCN GPS receiver has clear sky view (≥4 SVs, PDOP ≤3.0)
+      - Reference GPS time standard co-located with TCN
+    procedure:
+      - step: 1
+        action: >
+          Allow TCN GPS to achieve steady-state fix (10 minutes after first fix)
+      - step: 2
+        action: >
+          Record 100 position fixes over 10 minutes.
+          Compare each fix to known surveyed reference position.
+          Calculate 2DRMS (twice the distance RMS) as CEP estimate.
+      - step: 3
+        action: >
+          Connect TCN NTP output to timing measurement device.
+          Compare TCN NTP timestamps to reference GPS clock over 1000 samples.
+          Calculate mean offset and standard deviation.
+    pass_criteria:
+      - "Position accuracy: 2DRMS ≤10 metres (CEP based on 100-point dataset)"
+      - "Time offset from UTC: mean ≤1 microsecond (reference GPS-disciplined clock)"
+      - "Time jitter: standard deviation ≤500 nanoseconds"
+      - "NMEA sentences parsed correctly (no parse errors in 1000 sentences)"
+    estimated_duration_hours: 3

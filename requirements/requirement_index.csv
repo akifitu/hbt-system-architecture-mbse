@@ -1,0 +1,36 @@
+ID,Title,Type,Status,Verification Method,Allocated To,Derived From,Verification Reference
+SN-001,Secure Voice Communications,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-002,Jam-Resistant Data Links,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-003,Rapid Field Deployment,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-004,Crypto Key Management,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-005,Interoperability with Legacy Systems,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-006,Continuous Power Operation,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-007,Self-Healing Network Topology,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SN-008,Position and Timing Synchronisation,Stakeholder Need,Baselined,N/A,N/A,N/A,N/A
+SR-001,Encrypted Voice Transmission,System Requirement,Approved,Test,Crypto Module,SN-001,TC-001
+SR-002,Voice Call Setup Time,System Requirement,Approved,Test,VoIP Gateway,SN-001,TC-002
+SR-003,Frequency Hopping Spread Spectrum,System Requirement,Approved,Test,Radio Subsystem,SN-002,TC-003
+SR-004,Link Failover and Re-routing,System Requirement,Approved,Test,Routing Subsystem,"SN-002, SN-007",TC-004
+SR-005,System Power-Up Time,System Requirement,Approved,Test,Power Management,SN-003,TC-005
+SR-006,Physical Setup Ergonomics,System Requirement,Approved,Inspection,System (Physical),SN-003,TC-006
+SR-007,Crypto Key Loading Interface,System Requirement,Approved,Test,Crypto Module,"SN-001, SN-004",TC-007
+SR-008,Anti-Jamming Performance,System Requirement,Approved,Test,Radio Subsystem,SN-002,TC-008
+SR-009,Rekeying Without Service Interruption,System Requirement,Approved,Test,Crypto Module,SN-004,TC-009
+SR-010,SINCGARS Waveform Compatibility,System Requirement,Approved,Test,Radio Subsystem,SN-005,TC-010
+SR-011,IP Network Interoperability,System Requirement,Approved,Test,Routing Subsystem,SN-005,TC-011
+SR-012,Battery Endurance,System Requirement,Approved,Test,Power Management,SN-006,TC-012
+SR-013,Hot-Swap Battery Module,System Requirement,Approved,Test,Power Management,SN-006,TC-013
+SR-014,Mesh Network Self-Healing,System Requirement,Approved,Test,Routing Subsystem,SN-007,TC-014
+SR-015,GPS Positioning and Time Synchronisation,System Requirement,Approved,Test,Routing Subsystem,SN-008,TC-015
+SUB-001,RF Frequency Range and Power,Subsystem Requirement,Approved,Test,Radio Subsystem,SR-003,TC-003
+SUB-002,FHSS Hop Rate and Pattern Generation,Subsystem Requirement,Approved,Test,Radio Subsystem,SR-003,TC-003
+SUB-003,Anti-Jam Waveform Processing,Subsystem Requirement,Approved,Test,Radio Subsystem,SR-008,TC-008
+SUB-004,MANET Routing Protocol Implementation,Subsystem Requirement,Approved,Test,Routing Subsystem,SR-014,TC-014
+SUB-005,Link Failure Detection Timing,Subsystem Requirement,Approved,Test,Routing Subsystem,SR-004,TC-004
+SUB-006,IPv4/IPv6 Dual-Stack and VLAN Support,Subsystem Requirement,Approved,Test,Routing Subsystem,SR-011,TC-011
+SUB-007,GPS Receiver Interface,Subsystem Requirement,Approved,Test,Routing Subsystem,SR-015,TC-015
+SUB-008,Voice Codec and Quality,Subsystem Requirement,Approved,Test,VoIP Gateway,SR-002,TC-002
+SUB-009,SIP Signalling and Call Control,Subsystem Requirement,Approved,Test,VoIP Gateway,SR-002,TC-002
+SUB-010,AES-256 Encryption Engine,Subsystem Requirement,Approved,Test,Crypto Module,SR-001,TC-001
+SUB-011,DS-101 Key Fill Device Interface,Subsystem Requirement,Approved,Test,Crypto Module,SR-007,TC-007
+SUB-012,Zeroisation Circuit,Subsystem Requirement,Approved,Test,Crypto Module,SR-007,TC-007

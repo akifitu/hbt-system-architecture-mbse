@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCN MBSE Traceability Report</title>
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8f9fa; }
+    .report-header { background: #28a745; color: white; padding: 2rem; border-radius: 8px; }
+    .stat-card { background: white; border-radius: 8px; padding: 1.5rem;
+                  box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    code { color: #d63384; }
+    .section-title { border-left: 4px solid #0d6efd; padding-left: 0.75rem; margin-bottom: 1rem; }
+    .badge-pass { background: #28a745; }
+  </style>
+</head>
+<body>
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="report-header mb-4">
+    <h1 class="mb-1">Tactical Communications Node</h1>
+    <h2 class="mb-3">MBSE Traceability Report</h2>
+    <div class="d-flex gap-4">
+      <div>
+        <span class="fs-1 fw-bold">PASS</span>
+      </div>
+      <div>
+        <div>Checks Passed: <strong>136</strong></div>
+        <div>Errors: <strong>0</strong></div>
+        <div>Warnings: <strong>0</strong></div>
+      </div>
+    </div>
+    <div class="mt-2 small opacity-75">
+      Note: This is a pre-generated baseline report. The live report is generated
+      by <code>src/traceability_checker.py</code> during CI/CD runs.
+    </div>
+  </div>
+
+  <!-- Model Statistics -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="stat-card h-100">
+        <h4 class="section-title">Model Statistics</h4>
+        <table class="table table-sm table-bordered">
+          <thead class="table-light">
+            <tr><th>Artifact</th><th>Count</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stakeholder Needs</td><td>8</td></tr>
+            <tr><td>System Requirements</td><td>15</td></tr>
+            <tr><td>Subsystem Requirements</td><td>12</td></tr>
+            <tr><td>Test Cases</td><td>15</td></tr>
+            <tr><td>Traceability Entries</td><td>27</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="stat-card h-100">
+        <h4 class="section-title">Check Summary</h4>
+        <table class="table table-sm table-bordered">
+          <thead class="table-light">
+            <tr><th>Check</th><th>Count</th></tr>
+          </thead>
+          <tbody>
+            <tr class="table-success"><td>Checks Passed</td><td>136</td></tr>
+            <tr class="table-success"><td>Errors (FAIL)</td><td>0</td></tr>
+            <tr class="table-success"><td>Warnings</td><td>0</td></tr>
+            <tr><td><strong>Total Issues</strong></td><td><strong>0</strong></td></tr>
+          </tbody>
+        </table>
+        <h5 class="mt-3">Checks Performed:</h5>
+        <ol class="small">
+          <li>Every SR in traceability matrix</li>
+          <li>Every SUB in traceability matrix</li>
+          <li>Every TC in traceability matrix</li>
+          <li>TC &rarr; Requirement forward links valid</li>
+          <li>Req &rarr; TC backward links valid</li>
+          <li>Traceability matrix link integrity</li>
+          <li>SN &rarr; SR allocation chain</li>
+          <li>SR &rarr; SN derivation chain</li>
+          <li>SUB &rarr; SR derivation chain</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Pass Banner -->
+  <div class="stat-card mb-4">
+    <h4 class="section-title">Traceability Issues</h4>
+    <div class="alert alert-success mt-3">
+      <strong>All traceability checks passed.</strong>
+      The model is fully traced with no orphaned requirements or broken links.
+      Every SR and SUB requirement is linked to at least one test case, and
+      every test case references at least one valid requirement.
+    </div>
+  </div>
+
+  <!-- Traceability Matrix Table -->
+  <div class="stat-card mb-4">
+    <h4 class="section-title">Traceability Matrix</h4>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Req ID</th>
+            <th>Requirement Title</th>
+            <th>Type</th>
+            <th>Test Case ID</th>
+            <th>Test Case Title</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>SR-001</code></td><td>Encrypted Voice Transmission</td><td>System</td><td><code>TC-001</code></td><td>AES-256 Encryption Verification</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-002</code></td><td>Voice Call Setup Time</td><td>System</td><td><code>TC-002</code></td><td>Voice Call Setup Time</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-003</code></td><td>Frequency Hopping Spread Spectrum</td><td>System</td><td><code>TC-003</code></td><td>FHSS Hop Rate and Synchronisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-004</code></td><td>Link Failover and Re-routing</td><td>System</td><td><code>TC-004</code></td><td>Link Failover and Re-routing Time</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-005</code></td><td>System Power-Up Time</td><td>System</td><td><code>TC-005</code></td><td>System Power-Up Time</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-006</code></td><td>Physical Setup Ergonomics</td><td>System</td><td><code>TC-006</code></td><td>Physical Ergonomics Inspection</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-007</code></td><td>Crypto Key Loading Interface</td><td>System</td><td><code>TC-007</code></td><td>Crypto Key Load, Verify, and Zeroisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-008</code></td><td>Anti-Jamming Performance</td><td>System</td><td><code>TC-008</code></td><td>Anti-Jam Performance at J/S +20 dB</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-009</code></td><td>Rekeying Without Service Interruption</td><td>System</td><td><code>TC-009</code></td><td>COMSEC Rekey Without Voice Interruption</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-010</code></td><td>SINCGARS Waveform Compatibility</td><td>System</td><td><code>TC-010</code></td><td>SINCGARS Waveform Interoperability</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-011</code></td><td>IP Network Interoperability</td><td>System</td><td><code>TC-011</code></td><td>IP Network Dual-Stack and OSPF Routing</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-012</code></td><td>Battery Endurance</td><td>System</td><td><code>TC-012</code></td><td>Battery Endurance 72-Hour Test</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-013</code></td><td>Hot-Swap Battery Module</td><td>System</td><td><code>TC-013</code></td><td>Hot-Swap Battery Module</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-014</code></td><td>Mesh Network Self-Healing</td><td>System</td><td><code>TC-014</code></td><td>MANET Mesh Self-Healing</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr><td><code>SR-015</code></td><td>GPS Positioning and Time Synchronisation</td><td>System</td><td><code>TC-015</code></td><td>GPS Position Accuracy and Time Synchronisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-001</code></td><td>RF Frequency Range and Power</td><td>Subsystem</td><td><code>TC-003</code></td><td>FHSS Hop Rate and Synchronisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-002</code></td><td>FHSS Hop Rate and Pattern Generation</td><td>Subsystem</td><td><code>TC-003</code></td><td>FHSS Hop Rate and Synchronisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-003</code></td><td>Anti-Jam Waveform Processing</td><td>Subsystem</td><td><code>TC-008</code></td><td>Anti-Jam Performance at J/S +20 dB</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-004</code></td><td>MANET Routing Protocol Implementation</td><td>Subsystem</td><td><code>TC-014</code></td><td>MANET Mesh Self-Healing</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-005</code></td><td>Link Failure Detection Timing</td><td>Subsystem</td><td><code>TC-004</code></td><td>Link Failover and Re-routing Time</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-006</code></td><td>IPv4/IPv6 Dual-Stack and VLAN Support</td><td>Subsystem</td><td><code>TC-011</code></td><td>IP Network Dual-Stack and OSPF Routing</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-007</code></td><td>GPS Receiver Interface</td><td>Subsystem</td><td><code>TC-015</code></td><td>GPS Position Accuracy and Time Synchronisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-008</code></td><td>Voice Codec and Quality</td><td>Subsystem</td><td><code>TC-002</code></td><td>Voice Call Setup Time</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-009</code></td><td>SIP Signalling and Call Control</td><td>Subsystem</td><td><code>TC-002</code></td><td>Voice Call Setup Time</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-010</code></td><td>AES-256 Encryption Engine</td><td>Subsystem</td><td><code>TC-001</code></td><td>AES-256 Encryption Verification</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-011</code></td><td>DS-101 Key Fill Device Interface</td><td>Subsystem</td><td><code>TC-007</code></td><td>Crypto Key Load, Verify, and Zeroisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+          <tr class="table-secondary"><td><code>SUB-012</code></td><td>Zeroisation Circuit</td><td>Subsystem</td><td><code>TC-007</code></td><td>Crypto Key Load, Verify, and Zeroisation</td><td><span class="badge bg-warning text-dark">Planned</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="text-muted text-center small">
+    Pre-generated baseline &mdash; live version generated by
+    <code>src/traceability_checker.py</code> &mdash;
+    Tactical Communications Node MBSE Project
+  </div>
+
+</div>
+</body>
+</html>

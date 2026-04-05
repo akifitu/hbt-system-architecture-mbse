@@ -1,0 +1,305 @@
+---
+# Use Cases — Tactical Communications Node (TCN)
+# Version: 1.0 | Status: Baselined
+# Format: Cockburn-style use case descriptions
+
+use_cases:
+
+  - id: UC-001
+    name: Normal Operation — Secure Voice and Data Link
+    level: System
+    primary_actor: Operator
+    secondary_actors:
+      - Radio Net
+      - HQ Communications Node
+      - GPS Satellite
+    goal: >
+      Operator establishes and maintains encrypted voice and data communications
+      with HQ and adjacent units under nominal electromagnetic conditions.
+    preconditions:
+      - TCN is powered and has completed initialisation (SR-005)
+      - Valid COMSEC key material is loaded (SR-007)
+      - GPS fix acquired; network time synchronised (SR-015)
+      - At least one peer TCN node is within RF range
+    success_end_condition: >
+      Encrypted voice call is active, data link carries IP traffic at ≥64 kbps,
+      all subsystems report OPERATIONAL status on the management interface.
+    failure_end_condition: >
+      Link cannot be established after three retries; TCN transitions to
+      DEGRADED mode and alerts operator.
+    main_flow:
+      - step: 1
+        actor: Operator
+        action: Powers on TCN; inserts loaded key fill device and initiates key load
+      - step: 2
+        actor: Crypto Module
+        action: >
+          Verifies key material integrity via SHA-256 hash; activates TEK, KEK,
+          and TRANSEC keys; confirms readiness to Radio Subsystem
+      - step: 3
+        actor: Radio Subsystem
+        action: >
+          Executes built-in self-test (BIST); tunes to assigned frequency;
+          begins FHSS synchronisation using TRANSEC key-derived hop pattern
+      - step: 4
+        actor: Routing Subsystem
+        action: >
+          Acquires GPS fix; synchronises network time; sends OLSR HELLO messages
+          to discover peer TCN nodes; builds routing table
+      - step: 5
+        actor: Operator
+        action: Selects target station (HQ) on operator panel; keys PTT
+      - step: 6
+        actor: VoIP Gateway
+        action: >
+          Sends SIP INVITE to HQ node via IP-over-RF path; negotiates MELPe
+          2400 codec; establishes RTP voice stream
+      - step: 7
+        actor: Crypto Module
+        action: Applies AES-256-CTR encryption to RTP stream before RF transmission
+      - step: 8
+        actor: HQ Communications Node
+        action: >
+          Decrypts received stream; delivers audio to HQ operator handset;
+          bidirectional call is active
+      - step: 9
+        actor: Routing Subsystem
+        action: Continuously monitors link quality; updates routing table
+    alternative_flows:
+      - id: UC-001-A1
+        trigger: GPS fix not acquired within 60 seconds
+        action: >
+          System uses last-known position and holdover oscillator for timing;
+          alerts operator; continues operation with degraded timing accuracy
+    related_requirements:
+      - SR-001
+      - SR-002
+      - SR-003
+      - SR-015
+
+  - id: UC-002
+    name: Degraded Mode Operation
+    level: System
+    primary_actor: Routing Subsystem (autonomous)
+    secondary_actors:
+      - Operator
+      - Radio Net
+    goal: >
+      TCN automatically transitions to degraded mode when primary link quality
+      falls below threshold, reducing throughput to maintain voice connectivity.
+    preconditions:
+      - TCN is in NORMAL mode
+      - Primary RF link SNR drops below 6 dB or packet loss exceeds 15%
+    success_end_condition: >
+      Voice service is maintained (possibly at reduced codec rate);
+      operator is notified of degraded status; system monitors for recovery.
+    failure_end_condition: >
+      Voice service cannot be sustained at any codec rate; system transitions
+      to EMERGENCY mode.
+    main_flow:
+      - step: 1
+        actor: Routing Subsystem
+        action: Detects link quality degradation; triggers DEGRADED mode transition
+      - step: 2
+        actor: VoIP Gateway
+        action: >
+          Switches codec from MELPe 2400 to MELPe 600 bps to reduce bandwidth
+          demand; notifies operator of voice quality reduction
+      - step: 3
+        actor: Radio Subsystem
+        action: >
+          Reduces hop rate to 50 hops/second; increases transmit power to
+          maximum 50 W to compensate for link margin loss
+      - step: 4
+        actor: Routing Subsystem
+        action: >
+          Activates secondary routing path via alternate node; suspends
+          non-essential data traffic; prioritises voice QoS queue
+      - step: 5
+        actor: Operator
+        action: >
+          Receives DEGRADED mode alert on operator panel; acknowledges;
+          may manually invoke emergency comms if needed
+      - step: 6
+        actor: Routing Subsystem
+        action: >
+          Continuously polls primary link; if SNR recovers above 10 dB for
+          30 consecutive seconds, automatically transitions back to NORMAL mode
+    related_requirements:
+      - SR-004
+      - SR-008
+      - SR-014
+
+  - id: UC-003
+    name: Emergency Communications
+    level: System
+    primary_actor: Operator
+    secondary_actors:
+      - HQ Communications Node
+      - Radio Net (emergency frequency)
+    goal: >
+      When all normal and degraded paths fail, operator initiates emergency
+      communications on pre-designated emergency frequency with minimal setup.
+    preconditions:
+      - TCN is in DEGRADED or EMERGENCY mode
+      - Normal and secondary RF paths are unavailable
+      - Emergency SOI (Signal Operating Instructions) is loaded
+    success_end_condition: >
+      Voice communication established on emergency frequency with HQ or
+      adjacent unit within 60 seconds of operator initiation.
+    failure_end_condition: >
+      No response received on emergency frequency after 3 minutes;
+      operator must use alternate means (runner, satellite phone).
+    main_flow:
+      - step: 1
+        actor: Operator
+        action: Presses EMERGENCY button on operator panel
+      - step: 2
+        actor: TCN System
+        action: >
+          Loads pre-stored emergency SOI; switches to designated emergency
+          frequency (single-channel, non-FH); sets maximum transmit power
+      - step: 3
+        actor: Crypto Module
+        action: >
+          Switches to emergency TEK loaded in key slot 3; all other keys
+          remain in standby (not zeroised)
+      - step: 4
+        actor: VoIP Gateway
+        action: Switches to SC (single-channel) analogue voice mode for maximum compatibility
+      - step: 5
+        actor: Radio Net
+        action: HQ monitors emergency frequency; detects incoming call; responds
+      - step: 6
+        actor: Operator
+        action: Conducts emergency comms; passes essential traffic to HQ
+      - step: 7
+        actor: Operator
+        action: >
+          When situation resolves, initiates return to NORMAL mode;
+          TCN reloads standard SOI and resumes FH operation
+    related_requirements:
+      - SR-001
+      - SR-003
+      - SR-007
+
+  - id: UC-004
+    name: Crypto Key Update (Rekey)
+    level: System
+    primary_actor: Signals Security Officer (SIGSO)
+    secondary_actors:
+      - Crypto Module
+      - AN/PYQ-10 Fill Device
+      - Active Calls (background)
+    goal: >
+      SIGSO performs daily COMSEC rekey, loading new Traffic Encryption Keys
+      and TRANSEC keys, without interrupting active voice calls.
+    preconditions:
+      - TCN is in NORMAL or DEGRADED mode
+      - SIGSO has new key material loaded on AN/PYQ-10 SKL
+      - Physical key-switch on Crypto Module is accessible
+    success_end_condition: >
+      New keys are active; old keys are retired; any active voice calls
+      experience no more than 200 ms audio dropout; audit log updated.
+    failure_end_condition: >
+      Key integrity check fails (SHA-256 mismatch); system rejects new keys;
+      retains old keys; SIGSO notified; event logged.
+    main_flow:
+      - step: 1
+        actor: SIGSO
+        action: Turns key-switch to LOAD position; connects AN/PYQ-10 to DS-101 port
+      - step: 2
+        actor: Crypto Module
+        action: Initiates DS-101 challenge/response handshake to authenticate fill device
+      - step: 3
+        actor: AN/PYQ-10 Fill Device
+        action: Transmits new key material (TEK, KEK, TRANSEC) encrypted under KEK
+      - step: 4
+        actor: Crypto Module
+        action: >
+          Decrypts received key material using existing KEK; verifies SHA-256 hash;
+          stores new keys in shadow registers (not yet active)
+      - step: 5
+        actor: Crypto Module
+        action: >
+          Coordinates with VoIP Gateway to schedule 200 ms mute window during
+          next voice frame boundary; activates new TEK atomically
+      - step: 6
+        actor: VoIP Gateway
+        action: >
+          Acknowledges rekey; inserts 200 ms comfort noise during transition;
+          resumes voice with new key; operators experience brief audio gap
+      - step: 7
+        actor: Crypto Module
+        action: >
+          Retires old TEK (overwrites with zeros); updates audit log with
+          timestamp, key ID, and operator ID; signals REKEY COMPLETE
+      - step: 8
+        actor: SIGSO
+        action: Verifies REKEY COMPLETE indicator; disconnects fill device; turns key-switch to OPERATE
+    related_requirements:
+      - SR-007
+      - SR-009
+      - SUB-011
+      - SUB-012
+
+  - id: UC-005
+    name: Link Failover to Alternate Route
+    level: System
+    primary_actor: Routing Subsystem (autonomous)
+    secondary_actors:
+      - Radio Net
+      - Alternate TCN Node (relay)
+      - HQ Communications Node
+    goal: >
+      When the primary RF link to HQ is lost (jamming, terrain masking, node
+      failure), the routing subsystem automatically finds an alternate path
+      within 15 seconds without operator intervention.
+    preconditions:
+      - TCN is in NORMAL mode with active link to HQ
+      - At least one alternate relay node is within RF range
+      - OLSR routing table contains at least one alternate path to HQ
+    success_end_condition: >
+      Traffic is re-routed via alternate path within 15 seconds; voice call
+      is re-established (may experience brief interruption); operator
+      receives PATH CHANGED notification.
+    failure_end_condition: >
+      No alternate path exists; system transitions to DEGRADED then EMERGENCY mode;
+      operator is alerted that HQ link is completely lost.
+    main_flow:
+      - step: 1
+        actor: Routing Subsystem
+        action: >
+          Detects 3 consecutive missed OLSR HELLO messages from HQ node
+          (5-second detection window)
+      - step: 2
+        actor: Routing Subsystem
+        action: >
+          Marks HQ link as FAILED in routing table; begins OLSR topology
+          recalculation using Dijkstra algorithm on retained topology database
+      - step: 3
+        actor: Routing Subsystem
+        action: >
+          Selects best alternate path (e.g., via Relay Node A → HQ);
+          updates forwarding table; installs new route within 7 seconds
+      - step: 4
+        actor: VoIP Gateway
+        action: >
+          Detects routing change notification; sends SIP re-INVITE to re-anchor
+          media path via new route; RTP stream re-established
+      - step: 5
+        actor: Radio Subsystem
+        action: Begins transmitting to alternate relay node on new link
+      - step: 6
+        actor: Routing Subsystem
+        action: >
+          Continues monitoring failed HQ link; if link recovers (HELLO received),
+          evaluates whether to switch back based on link quality metrics
+      - step: 7
+        actor: Operator
+        action: Receives PATH CHANGED alert on operator panel; acknowledges
+    related_requirements:
+      - SR-004
+      - SR-014
+      - SUB-004
+      - SUB-005

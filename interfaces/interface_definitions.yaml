@@ -1,0 +1,174 @@
+---
+# Interface Control Document (ICD) — Interface Definitions
+# System: Tactical Communications Node (TCN)
+# Version: 1.0 | Status: Baselined
+# Standard: MIL-STD-1553B, STANAG 4204, IEEE 802.3
+
+interfaces:
+
+  - id: ICD-001
+    name: RF Air Interface
+    type: Physical / Radio Frequency
+    description: >
+      The primary over-the-air interface between TCN nodes and between the
+      TCN and legacy radio systems (SINCGARS, PRC-152). Carries encrypted
+      voice, data, and network management traffic using FHSS/DSSS waveform.
+    connected_elements:
+      provider: Radio Subsystem (TCN)
+      consumer: Remote TCN node / SINCGARS radio / airborne relay
+    physical_characteristics:
+      connector: Type-N female, 50-ohm
+      frequency_band: 225–512 MHz (UHF)
+      channel_spacing: 25 kHz (narrow), 100 kHz (wide)
+      antenna_impedance: 50 ohm nominal
+      vswr_limit: 2.0:1 maximum
+    signal_characteristics:
+      modulation: FHSS/DSSS hybrid; GMSK on individual hops
+      hop_rate_min: 100 hops/second
+      hop_spread: 30 MHz minimum
+      transmit_power_range: "5 W to 50 W (selectable)"
+      receive_sensitivity: -110 dBm at BER 1e-5
+    data_characteristics:
+      net_data_rate_nominal: 64 kbps
+      net_data_rate_anti_jam: 9.6 kbps minimum at J/S +20 dB
+      frame_structure: TDMA, 20 ms frame, 8 slots
+      error_correction: Rate-1/2 convolutional, K=7 + Reed-Solomon (255,239)
+    protocol_stack:
+      layer_1: FHSS/DSSS physical waveform
+      layer_2: TDMA MAC with ARQ
+      layer_3: IP (over MANET)
+    security:
+      encryption: AES-256-CTR (applied by Crypto Module before modulation)
+      authentication: HMAC-SHA-256 per frame
+    references:
+      - STANAG 4204 (UHF SATCOM waveform baseline)
+      - MIL-STD-188-181B (FHSS interoperability)
+
+  - id: ICD-002
+    name: IP Network Interface
+    type: Logical / Network
+    description: >
+      Ethernet-based IP interface connecting the TCN to the TACLAN tactical
+      local area network and providing connectivity to command systems,
+      sensors, and remote operator terminals.
+    connected_elements:
+      provider: Routing Subsystem (TCN)
+      consumer: TACLAN switch, command terminals, Blue Force Tracker
+    physical_characteristics:
+      connector: RJ-45 (MIL-SPEC ruggedised)
+      cable_standard: CAT-6A, shielded
+      speed: 10/100/1000BASE-T auto-negotiation
+      power_over_ethernet: 802.3at (PoE+), up to 30 W output
+    data_characteristics:
+      protocols:
+        - IPv4 (RFC 791)
+        - IPv6 (RFC 8200)
+        - OSPF v2 (RFC 2328) / OSPFv3 (RFC 5340)
+        - IEEE 802.1Q VLAN tagging
+      max_vlans: 16
+      mtu: 1500 bytes (standard) / 9000 bytes (jumbo frames optional)
+      qos: DiffServ DSCP marking; EF queue for voice (DSCP 46)
+    security:
+      encryption: MACsec (IEEE 802.1AE) on wired segments
+      access_control: 802.1X port authentication
+      vlan_isolation: Per-classification-level VLAN segregation
+    message_formats:
+      voice_rtp: RTP/UDP, MELPe 2400 or G.729A payload
+      data: Standard IP/TCP/UDP application payloads
+      management: SNMPv3, SSH (port 22), HTTPS (port 443)
+    references:
+      - RFC 3261 (SIP)
+      - RFC 3550 (RTP)
+      - STANAG 4637 (TACLAN)
+
+  - id: ICD-003
+    name: Voice Handset Interface
+    type: Physical / Audio
+    description: >
+      Operator-facing audio interface for handset, headset, and speaker-microphone
+      attachment. Provides push-to-talk (PTT) control and sidetone monitoring.
+    connected_elements:
+      provider: VoIP Gateway (TCN)
+      consumer: Operator handset / headset / vehicle intercom
+    physical_characteristics:
+      connector: U-329/U (NATO standard audio connector, 6-pin)
+      audio_impedance: 150 ohm balanced
+      microphone_bias: 5 V DC, 1 mA maximum
+    signal_characteristics:
+      audio_bandwidth: 300 Hz – 3400 Hz (narrowband telephony)
+      audio_level_nominal: -10 dBm at handset earpiece
+      sidetone_level: -18 dB relative to transmit level
+      ptt_interface: Active-low, open-drain, 3.3 V logic
+    data_characteristics:
+      codec_to_rf: MELPe 2400 bps (NATO STANAG 4591)
+      codec_to_ip: G.729A or MELPe 2400
+      latency_one_way: 150 ms maximum end-to-end
+      echo_cancellation: G.168 compliant, 64 ms tail length
+    references:
+      - STANAG 4591 (MELPe codec)
+      - MIL-STD-810H (environmental qualification)
+
+  - id: ICD-004
+    name: Crypto Key Fill Interface
+    type: Physical / Serial
+    description: >
+      DS-101 compatible serial interface for loading, verifying, and deleting
+      COMSEC key material from approved fill devices (AN/PYQ-10 SKL and
+      compatible). Physically isolated from all other interfaces.
+    connected_elements:
+      provider: Crypto Module (TCN)
+      consumer: AN/PYQ-10 Simple Key Loader (SKL) / DS-101 fill device
+    physical_characteristics:
+      connector: U-229 (standard DS-101 fill connector)
+      isolation: Galvanic isolation to 1500 V (optical coupler)
+      physical_lockout: Key-switch cover prevents access when locked
+    signal_characteristics:
+      interface_standard: DS-101 (NSA COMSEC fill standard)
+      data_rate: 4800 baud, RS-232 levels
+      protocol: DS-101 token-based challenge/response
+    data_characteristics:
+      key_types_supported:
+        - TEK (Traffic Encryption Key)
+        - KEK (Key Encryption Key)
+        - TRANSEC (Transmission Security Key)
+      max_key_storage: 16 key sets simultaneously
+      key_integrity_check: SHA-256 hash post-load verification
+      zeroisation_time: 500 ms maximum (hardware circuit)
+    security:
+      access_control: Physical key-switch + operator PIN (4–8 digit)
+      tamper_response: Automatic zeroisation on tamper detection
+      audit_log: Timestamped log of all key operations (load/verify/delete/zeroize)
+    references:
+      - NSA DS-101 Key Fill Standard
+      - COMSEC Policy Directive 7
+
+  - id: ICD-005
+    name: Power Interface
+    type: Physical / Electrical
+    description: >
+      Primary and secondary power inputs for vehicle power (28 VDC), external
+      battery (BA-5590), and internal battery module. Includes hot-swap capability
+      and power management telemetry bus.
+    connected_elements:
+      provider: Power Management Subsystem (TCN)
+      consumer: All subsystems (Radio, Routing, VoIP, Crypto)
+    physical_characteristics:
+      connector_vehicle: MIL-DTL-26482 circular (4-pin, 28 VDC)
+      connector_battery: BA-5590 bayonet (military standard)
+      internal_bus: 12 VDC regulated, distributed via internal PCB bus
+    signal_characteristics:
+      vehicle_input_range: 20–32 VDC (MIL-STD-1275E compliant)
+      battery_voltage_nominal: 15 V (BA-5590 equivalent)
+      battery_voltage_cutoff: 10.5 V (low battery alarm at 11.5 V)
+      hot_swap_switchover: 50 ms maximum (capacitor bridge during swap)
+      standby_power: 2 W (deep sleep, GPS and management active only)
+    data_characteristics:
+      telemetry_bus: I2C, 100 kHz, internal
+      monitored_parameters:
+        - Input voltage (±0.5% accuracy)
+        - Battery state of charge (±2% accuracy)
+        - Subsystem current draw (per subsystem, ±5% accuracy)
+        - Temperature (NTC thermistor, ±1°C)
+    references:
+      - MIL-STD-1275E (vehicle power)
+      - MIL-STD-461G (EMI/EMC)

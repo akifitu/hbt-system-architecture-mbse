@@ -1,0 +1,308 @@
+name: MBSE Traceability Report
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'requirements/**'
+      - 'architecture/**'
+      - 'interfaces/**'
+      - 'verification/**'
+      - 'src/**'
+      - 'tests/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'requirements/**'
+      - 'architecture/**'
+      - 'interfaces/**'
+      - 'verification/**'
+      - 'src/**'
+      - 'tests/**'
+  workflow_dispatch:
+    inputs:
+      generate_docs:
+        description: 'Also regenerate architecture summary document'
+        required: false
+        default: 'true'
+        type: boolean
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 1: Run MBSE parser unit tests
+  # ─────────────────────────────────────────────────────────────────────────
+  test:
+    name: Unit Tests — MBSE Parser & Checker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest
+        run: |
+          pytest tests/test_mbse_parser.py \
+            --tb=short \
+            --verbose \
+            --junit-xml=test-results.xml \
+            -p no:cacheprovider
+        env:
+          PYTHONDONTWRITEBYTECODE: 1
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results.xml
+          retention-days: 30
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 2: Run traceability checker and generate HTML report
+  # ─────────────────────────────────────────────────────────────────────────
+  traceability:
+    name: Traceability Check & Report Generation
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run traceability checker
+        run: |
+          python src/traceability_checker.py \
+            --project-root . \
+            --report results/traceability_report.html
+        # Exit code 1 if there are ERROR-level issues — fails the job
+
+      - name: Generate architecture summary document
+        if: >
+          github.event_name == 'push' ||
+          (github.event_name == 'workflow_dispatch' &&
+           github.event.inputs.generate_docs == 'true')
+        run: |
+          python src/doc_generator.py \
+            --project-root . \
+            --output results/architecture_summary.md \
+            --template summary
+
+      - name: Upload traceability report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: traceability-report
+          path: results/traceability_report.html
+          retention-days: 90
+
+      - name: Upload architecture summary
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: architecture-summary
+          path: results/architecture_summary.md
+          retention-days: 90
+
+      - name: Commit updated results to repository
+        if: >
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add results/traceability_report.html results/architecture_summary.md
+          git diff --staged --quiet || git commit -m \
+            "ci: regenerate traceability report and architecture summary [skip ci]"
+          git push
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 3: Validate YAML artifact schemas
+  # ─────────────────────────────────────────────────────────────────────────
+  validate-yaml:
+    name: YAML Artifact Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate all YAML artifacts load without error
+        run: |
+          python - <<'EOF'
+          import sys
+          sys.path.insert(0, 'src')
+          from mbse_parser import MBSEParser
+
+          print("Validating MBSE YAML artifacts...")
+          parser = MBSEParser('.')
+
+          sn = parser.load_stakeholder_needs()
+          print(f"  Stakeholder Needs     : {len(sn)} loaded")
+
+          sr = parser.load_system_requirements()
+          print(f"  System Requirements   : {len(sr)} loaded")
+
+          sub = parser.load_subsystem_requirements()
+          print(f"  Subsystem Requirements: {len(sub)} loaded")
+
+          uc = parser.load_use_cases()
+          print(f"  Use Cases             : {len(uc)} loaded")
+
+          icd = parser.load_interfaces()
+          print(f"  Interface Definitions : {len(icd)} loaded")
+
+          tc = parser.load_test_cases()
+          print(f"  Test Cases            : {len(tc)} loaded")
+
+          matrix = parser.load_traceability_matrix()
+          print(f"  Traceability Entries  : {len(matrix)} loaded")
+
+          # Validate expected counts
+          assert len(sn)  == 8,  f"Expected 8 SN, got {len(sn)}"
+          assert len(sr)  == 15, f"Expected 15 SR, got {len(sr)}"
+          assert len(sub) == 12, f"Expected 12 SUB, got {len(sub)}"
+          assert len(uc)  == 5,  f"Expected 5 UC, got {len(uc)}"
+          assert len(icd) == 5,  f"Expected 5 ICD, got {len(icd)}"
+          assert len(tc)  == 15, f"Expected 15 TC, got {len(tc)}"
+
+          print("\nAll YAML artifacts validated successfully.")
+          EOF
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Job 4: ID sequence and naming convention checks
+  # ─────────────────────────────────────────────────────────────────────────
+  validate-ids:
+    name: ID Sequence and Naming Convention Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check ID sequences and naming conventions
+        run: |
+          python - <<'EOF'
+          import sys
+          sys.path.insert(0, 'src')
+          from mbse_parser import MBSEParser
+
+          parser = MBSEParser('.')
+          errors = []
+
+          # Check SN-001 to SN-008
+          sn_ids = {sn.id for sn in parser.load_stakeholder_needs()}
+          for i in range(1, 9):
+              if f"SN-{i:03d}" not in sn_ids:
+                  errors.append(f"Missing stakeholder need: SN-{i:03d}")
+
+          # Check SR-001 to SR-015
+          sr_ids = {sr.id for sr in parser.load_system_requirements()}
+          for i in range(1, 16):
+              if f"SR-{i:03d}" not in sr_ids:
+                  errors.append(f"Missing system requirement: SR-{i:03d}")
+
+          # Check SUB-001 to SUB-012
+          sub_ids = {sub.id for sub in parser.load_subsystem_requirements()}
+          for i in range(1, 13):
+              if f"SUB-{i:03d}" not in sub_ids:
+                  errors.append(f"Missing subsystem requirement: SUB-{i:03d}")
+
+          # Check UC-001 to UC-005
+          uc_ids = {uc.id for uc in parser.load_use_cases()}
+          for i in range(1, 6):
+              if f"UC-{i:03d}" not in uc_ids:
+                  errors.append(f"Missing use case: UC-{i:03d}")
+
+          # Check ICD-001 to ICD-005
+          icd_ids = {icd.id for icd in parser.load_interfaces()}
+          for i in range(1, 6):
+              if f"ICD-{i:03d}" not in icd_ids:
+                  errors.append(f"Missing interface: ICD-{i:03d}")
+
+          # Check TC-001 to TC-015
+          tc_ids = {tc.id for tc in parser.load_test_cases()}
+          for i in range(1, 16):
+              if f"TC-{i:03d}" not in tc_ids:
+                  errors.append(f"Missing test case: TC-{i:03d}")
+
+          if errors:
+              print("ID sequence errors found:")
+              for e in errors:
+                  print(f"  ERROR: {e}")
+              sys.exit(1)
+          else:
+              print("All ID sequences valid (SN, SR, SUB, UC, ICD, TC).")
+          EOF
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Summary job — must pass for PR merge
+  # ─────────────────────────────────────────────────────────────────────────
+  ci-summary:
+    name: CI Summary (Required for Merge)
+    runs-on: ubuntu-latest
+    needs:
+      - test
+      - traceability
+      - validate-yaml
+      - validate-ids
+    if: always()
+
+    steps:
+      - name: Check all jobs passed
+        run: |
+          echo "Job results:"
+          echo "  test           : ${{ needs.test.result }}"
+          echo "  traceability   : ${{ needs.traceability.result }}"
+          echo "  validate-yaml  : ${{ needs.validate-yaml.result }}"
+          echo "  validate-ids   : ${{ needs.validate-ids.result }}"
+
+          if [[ "${{ needs.test.result }}"          != "success" ]] ||
+             [[ "${{ needs.traceability.result }}"  != "success" ]] ||
+             [[ "${{ needs.validate-yaml.result }}" != "success" ]] ||
+             [[ "${{ needs.validate-ids.result }}"  != "success" ]]; then
+            echo ""
+            echo "One or more CI jobs failed. Merge blocked."
+            exit 1
+          fi
+
+          echo ""
+          echo "All CI jobs passed. Traceability model is complete and consistent."

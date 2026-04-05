@@ -1,0 +1,256 @@
+---
+# System Requirements — Tactical Communications Node
+# Version: 1.0 | Status: Baselined
+# Derived from: Stakeholder Needs SN-001 through SN-008
+# Standard: MIL-STD-961E (Defence and Program-Unique Specifications)
+
+system_requirements:
+  - id: SR-001
+    title: Encrypted Voice Transmission
+    text: >
+      The Tactical Communications Node (TCN) shall encrypt all voice traffic
+      using AES-256 in counter mode (AES-256-CTR) prior to transmission over
+      any RF or IP interface, with end-to-end encryption maintained for the
+      full duration of each call.
+    rationale: >
+      AES-256 meets NSA Suite B cryptographic standards for SECRET-level
+      communications. End-to-end encryption prevents interception at relay nodes.
+    verification_method: Test
+    verification_reference: TC-001
+    allocated_to: Crypto Module
+    derived_from: SN-001
+    shall_condition: Always — no plaintext voice shall traverse any interface
+    status: Approved
+
+  - id: SR-002
+    title: Voice Call Setup Time
+    text: >
+      The TCN shall establish an encrypted voice call with a peer node within
+      3 seconds of operator initiation, including key exchange handshake and
+      codec negotiation, under nominal signal conditions (SNR >= 12 dB).
+    rationale: >
+      Rapid call setup reduces time-to-communicate during contact situations.
+      The 3-second threshold reflects operational urgency requirements.
+    verification_method: Test
+    verification_reference: TC-002
+    allocated_to: VoIP Gateway
+    derived_from: SN-001
+    status: Approved
+
+  - id: SR-003
+    title: Frequency Hopping Spread Spectrum
+    text: >
+      The TCN radio subsystem shall implement Frequency Hopping Spread Spectrum
+      (FHSS) with a minimum hop rate of 100 hops per second across a minimum
+      bandwidth of 30 MHz within the 225–512 MHz UHF band, with all networked
+      nodes synchronised to a common COMSEC-derived hop pattern.
+    rationale: >
+      FHSS with >=100 hops/s provides resistance to narrowband jamming and
+      direction-finding. The 30 MHz spread reduces the probability of intercept
+      below adversary EW threshold.
+    verification_method: Test
+    verification_reference: TC-003
+    allocated_to: Radio Subsystem
+    derived_from: SN-002
+    status: Approved
+
+  - id: SR-004
+    title: Link Failover and Re-routing
+    text: >
+      The TCN shall detect loss of the primary RF link within 5 seconds and
+      automatically initiate failover to an alternate route (secondary RF link,
+      satellite link, or wired backbone) within 15 seconds of link loss
+      detection, without operator intervention.
+    rationale: >
+      15-second failover satisfies SN-002 requirement and prevents voice and
+      data service interruption during link outage caused by terrain masking,
+      jamming, or node failure.
+    verification_method: Test
+    verification_reference: TC-004
+    allocated_to: Routing Subsystem
+    derived_from:
+      - SN-002
+      - SN-007
+    status: Approved
+
+  - id: SR-005
+    title: System Power-Up Time
+    text: >
+      The TCN shall complete full system initialisation, including self-test,
+      network join, and readiness to pass voice and data traffic, within
+      90 seconds of power application from a cold start.
+    rationale: >
+      90-second power-up supports the 10-minute site occupation requirement
+      (SN-003), allowing time for antenna erection and cable connections.
+    verification_method: Test
+    verification_reference: TC-005
+    allocated_to: Power Management
+    derived_from: SN-003
+    status: Approved
+
+  - id: SR-006
+    title: Physical Setup Ergonomics
+    text: >
+      The TCN main unit shall not exceed 12 kg gross weight including battery,
+      all connectors and controls shall be accessible without tools, and all
+      cable connections shall use keyed military-standard connectors to prevent
+      incorrect mating.
+    rationale: >
+      Weight and ergonomic constraints enable two-person setup within the
+      10-minute deployment window specified in SN-003.
+    verification_method: Inspection
+    verification_reference: TC-006
+    allocated_to: System (Physical)
+    derived_from: SN-003
+    status: Approved
+
+  - id: SR-007
+    title: Crypto Key Loading Interface
+    text: >
+      The TCN shall provide a KFD-compatible (Key Fill Device) serial interface
+      conforming to DS-101 standard for loading and verifying COMSEC key
+      material, and shall support zeroisation of all key material within
+      500 milliseconds of a ZEROIZE command.
+    rationale: >
+      DS-101 interface ensures compatibility with AN/PYQ-10 and similar
+      standard fill devices. 500 ms zeroisation prevents key compromise in
+      emergency sanitisation scenarios.
+    verification_method: Test
+    verification_reference: TC-007
+    allocated_to: Crypto Module
+    derived_from:
+      - SN-001
+      - SN-004
+    status: Approved
+
+  - id: SR-008
+    title: Anti-Jamming Performance
+    text: >
+      The TCN shall maintain a minimum data throughput of 9.6 kbps under
+      broadband noise jamming with a jamming-to-signal ratio (J/S) of up to
+      +20 dB, as measured at the antenna port, using FHSS and direct sequence
+      spread spectrum (DSSS) combined waveform.
+    rationale: >
+      A +20 dB J/S represents the design threat from manpack and vehicle-mounted
+      jammers at tactically relevant ranges. 9.6 kbps sustains voice (4.8 kbps)
+      plus overhead traffic.
+    verification_method: Test
+    verification_reference: TC-008
+    allocated_to: Radio Subsystem
+    derived_from: SN-002
+    status: Approved
+
+  - id: SR-009
+    title: Rekeying Without Service Interruption
+    text: >
+      The TCN shall complete a COMSEC rekey operation, including old key
+      retirement, new key activation, and peer re-synchronisation, within
+      2 seconds, with active voice calls experiencing no more than 200 ms
+      of audio dropout.
+    rationale: >
+      Scheduled rekeying (e.g., daily SOI change) must not disrupt active
+      command traffic. 200 ms dropout is below the perceptible threshold for
+      most operators and within ITU-T G.114 allowance.
+    verification_method: Test
+    verification_reference: TC-009
+    allocated_to: Crypto Module
+    derived_from: SN-004
+    status: Approved
+
+  - id: SR-010
+    title: SINCGARS Waveform Compatibility
+    text: >
+      The TCN shall support the SINCGARS Single-Channel Ground and Airborne
+      Radio System waveform including FH and SC modes, enabling direct
+      interoperability with AN/PRC-119 and AN/VRC-90 radios without external
+      gateways.
+    rationale: >
+      SINCGARS is the primary legacy tactical radio in US Army and allied
+      inventories. Native waveform support eliminates inter-operability gaps.
+    verification_method: Test
+    verification_reference: TC-010
+    allocated_to: Radio Subsystem
+    derived_from: SN-005
+    status: Approved
+
+  - id: SR-011
+    title: IP Network Interoperability
+    text: >
+      The TCN routing subsystem shall support IPv4 and IPv6 dual-stack
+      operation, OSPF routing protocol, and VLAN tagging (IEEE 802.1Q) to
+      enable seamless integration with TACLAN and similar military IP networks.
+    rationale: >
+      TACLAN and next-generation command systems require IP connectivity.
+      OSPF provides dynamic routing convergence. VLAN support enables traffic
+      segmentation for different classification levels.
+    verification_method: Test
+    verification_reference: TC-011
+    allocated_to: Routing Subsystem
+    derived_from: SN-005
+    status: Approved
+
+  - id: SR-012
+    title: Battery Endurance
+    text: >
+      The TCN shall operate for a minimum of 72 hours on internal battery
+      power alone (BA-5590 or equivalent) at the nominal operating duty cycle
+      of 20% transmit, 30% receive, 50% idle, without reduction in transmit
+      power or throughput performance.
+    rationale: >
+      72-hour endurance covers a standard operational period between resupply
+      cycles. The duty cycle reflects typical tactical communications patterns.
+    verification_method: Test
+    verification_reference: TC-012
+    allocated_to: Power Management
+    derived_from: SN-006
+    status: Approved
+
+  - id: SR-013
+    title: Hot-Swap Battery Module
+    text: >
+      The TCN shall support replacement of the primary battery module while
+      operating on a secondary battery or vehicle power, with no interruption
+      to voice or data services during the swap, and automatic switchover
+      within 50 milliseconds of primary battery removal.
+    rationale: >
+      Hot-swap capability prevents communication blackout when battery is
+      depleted during active operations, satisfying SN-006 requirement.
+    verification_method: Test
+    verification_reference: TC-013
+    allocated_to: Power Management
+    derived_from: SN-006
+    status: Approved
+
+  - id: SR-014
+    title: Mesh Network Self-Healing
+    text: >
+      The TCN shall participate in a self-healing mesh network topology using
+      MANET routing protocols (OLSR or AODV), detecting and routing around
+      a failed peer node within 30 seconds of node failure, sustaining end-to-end
+      traffic with no operator intervention.
+    rationale: >
+      MANET protocols provide topology-agnostic routing in degraded networks.
+      30-second convergence satisfies SN-007 and the tactical doctrine for
+      network continuity under attrition.
+    verification_method: Test
+    verification_reference: TC-014
+    allocated_to: Routing Subsystem
+    derived_from: SN-007
+    status: Approved
+
+  - id: SR-015
+    title: GPS Positioning and Time Synchronisation
+    text: >
+      The TCN shall acquire and maintain GPS-derived position to within 10 metres
+      CEP (2DRMS) and UTC time synchronisation to within 1 microsecond under
+      open-sky conditions, providing both outputs via an internal API to the
+      network timing and situational awareness subsystems.
+    rationale: >
+      Precise time is required for TDMA slot scheduling and network synchronisation.
+      Position accuracy satisfies fire support and blue force tracking integration
+      per SN-008.
+    verification_method: Test
+    verification_reference: TC-015
+    allocated_to: Routing Subsystem
+    derived_from: SN-008
+    status: Approved

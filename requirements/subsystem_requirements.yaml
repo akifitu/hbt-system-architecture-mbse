@@ -1,0 +1,229 @@
+---
+# Subsystem Requirements — Tactical Communications Node
+# Version: 1.0 | Status: Baselined
+# Derived from: System Requirements SR-001 through SR-015
+# Subsystems: Radio, Routing, VoIP Gateway, Crypto Module, Power Management
+
+subsystem_requirements:
+
+  # ──────────────────────────────────────────────
+  # Radio Subsystem
+  # ──────────────────────────────────────────────
+
+  - id: SUB-001
+    title: RF Frequency Range and Power
+    subsystem: Radio Subsystem
+    text: >
+      The Radio Subsystem shall operate in the 225–512 MHz UHF band with a
+      minimum transmit power of 5 W and a maximum of 50 W (software-selectable
+      in 1 dB steps), and shall support receive sensitivity of -110 dBm or
+      better at 12.5 kHz channel spacing.
+    rationale: >
+      Power range enables near-far link adaptation and EMCON compliance.
+      Receive sensitivity ensures detection of weak signals in degraded
+      environments.
+    verification_method: Test
+    verification_reference: TC-003
+    derived_from: SR-003
+    status: Approved
+
+  - id: SUB-002
+    title: FHSS Hop Rate and Pattern Generation
+    subsystem: Radio Subsystem
+    text: >
+      The Radio Subsystem shall generate and execute FHSS hop patterns at a
+      minimum rate of 100 hops/second, derived from a COMSEC seed loaded via
+      the Crypto Module, with hop synchronisation maintained within ±1 hop
+      period across all networked nodes.
+    rationale: >
+      COMSEC-derived hop patterns prevent adversary prediction of future
+      frequencies. ±1 hop period tolerance provides robust synchronisation
+      margin under propagation delay variation.
+    verification_method: Test
+    verification_reference: TC-003
+    derived_from: SR-003
+    status: Approved
+
+  - id: SUB-003
+    title: Anti-Jam Waveform Processing
+    subsystem: Radio Subsystem
+    text: >
+      The Radio Subsystem modem shall implement a combined FHSS/DSSS waveform
+      with a processing gain of at least 20 dB, sufficient to maintain
+      9.6 kbps net data rate under a J/S of +20 dB broadband noise jamming
+      environment.
+    rationale: >
+      Combined FHSS/DSSS processing gain of 20 dB directly satisfies SR-008.
+      The modem must implement both techniques simultaneously for maximum
+      anti-jam margin.
+    verification_method: Test
+    verification_reference: TC-008
+    derived_from: SR-008
+    status: Approved
+
+  # ──────────────────────────────────────────────
+  # Routing Subsystem
+  # ──────────────────────────────────────────────
+
+  - id: SUB-004
+    title: MANET Routing Protocol Implementation
+    subsystem: Routing Subsystem
+    text: >
+      The Routing Subsystem shall implement OLSR (RFC 3626) as the primary
+      MANET routing protocol, with AODV (RFC 3561) as fallback, automatically
+      selecting the protocol based on network density (OLSR for >4 nodes,
+      AODV for <=4 nodes).
+    rationale: >
+      OLSR is optimal for dense, highly mobile networks due to proactive
+      topology maintenance. AODV is more efficient for sparse topologies where
+      proactive overhead outweighs its benefit.
+    verification_method: Test
+    verification_reference: TC-014
+    derived_from: SR-014
+    status: Approved
+
+  - id: SUB-005
+    title: Link Failure Detection Timing
+    subsystem: Routing Subsystem
+    text: >
+      The Routing Subsystem shall detect loss of a peer node link within
+      5 seconds using hello packet loss detection (3 consecutive missed hellos
+      at 1.67-second intervals) and shall update the routing table and notify
+      the VoIP Gateway within an additional 2 seconds.
+    rationale: >
+      5-second detection satisfies SR-004 detection timing. Hello interval
+      of 1.67 s (×3 = 5 s) is a standard OLSR parameter. Early VoIP
+      notification allows pre-emptive call re-routing.
+    verification_method: Test
+    verification_reference: TC-004
+    derived_from: SR-004
+    status: Approved
+
+  - id: SUB-006
+    title: IPv4/IPv6 Dual-Stack and VLAN Support
+    subsystem: Routing Subsystem
+    text: >
+      The Routing Subsystem network interface shall support concurrent IPv4
+      and IPv6 operation, static and OSPF dynamic routing, and IEEE 802.1Q
+      VLAN tagging with a minimum of 16 VLANs for traffic classification.
+    rationale: >
+      Dual-stack supports legacy and next-generation networks. 16 VLANs
+      provides sufficient segmentation for classification levels (e.g., SECRET,
+      UNCLASSIFIED, VOICE, DATA, MANAGEMENT).
+    verification_method: Test
+    verification_reference: TC-011
+    derived_from: SR-011
+    status: Approved
+
+  - id: SUB-007
+    title: GPS Receiver Interface
+    subsystem: Routing Subsystem
+    text: >
+      The Routing Subsystem shall interface with the onboard GPS receiver via
+      NMEA 0183 serial interface at 9600 baud, parse GPRMC and GPGGA sentences,
+      and export position (lat/lon/alt) and UTC time via an internal publish-subscribe
+      bus to all subsystems requiring timing or position data.
+    rationale: >
+      NMEA 0183 is the universal GPS output standard. GPRMC provides position
+      and velocity; GPGGA provides altitude and fix quality. Internal bus
+      decouples GPS from consumers and allows multiple simultaneous subscribers.
+    verification_method: Test
+    verification_reference: TC-015
+    derived_from: SR-015
+    status: Approved
+
+  # ──────────────────────────────────────────────
+  # VoIP Gateway
+  # ──────────────────────────────────────────────
+
+  - id: SUB-008
+    title: Voice Codec and Quality
+    subsystem: VoIP Gateway
+    text: >
+      The VoIP Gateway shall support MELPe 2400 bps and G.729A codecs,
+      default to MELPe 2400 for RF links (narrow bandwidth), and achieve
+      a Mean Opinion Score (MOS) of at least 3.5 under nominal link conditions
+      (BER <= 1×10⁻⁴).
+    rationale: >
+      MELPe 2400 is the NATO standard narrowband military voice codec,
+      optimised for low-bandwidth tactical RF. G.729A provides fallback
+      compatibility with commercial VoIP endpoints. MOS 3.5 is the minimum
+      acceptable voice quality for operational use.
+    verification_method: Test
+    verification_reference: TC-002
+    derived_from: SR-002
+    status: Approved
+
+  - id: SUB-009
+    title: SIP Signalling and Call Control
+    subsystem: VoIP Gateway
+    text: >
+      The VoIP Gateway shall implement SIP (RFC 3261) for call signalling,
+      supporting INVITE, BYE, REGISTER, and OPTIONS methods, with call setup
+      latency not exceeding 1.5 seconds for the signalling phase of the
+      3-second total call setup budget.
+    rationale: >
+      SIP is the standard VoIP signalling protocol. 1.5-second signalling
+      budget leaves 1.5 seconds for crypto handshake within the SR-002
+      total call setup requirement.
+    verification_method: Test
+    verification_reference: TC-002
+    derived_from: SR-002
+    status: Approved
+
+  # ──────────────────────────────────────────────
+  # Crypto Module
+  # ──────────────────────────────────────────────
+
+  - id: SUB-010
+    title: AES-256 Encryption Engine
+    subsystem: Crypto Module
+    text: >
+      The Crypto Module shall implement AES-256-CTR and AES-256-GCM encryption
+      in dedicated hardware, capable of processing a minimum of 100 simultaneous
+      encrypted sessions at full line rate (50 Mbps aggregate), with hardware
+      acceleration ensuring encryption latency not exceeding 500 microseconds
+      per packet.
+    rationale: >
+      Hardware acceleration is required to meet latency requirements for real-time
+      voice (jitter sensitivity). 100 sessions supports full mesh networking
+      for a 10-node network with management overhead.
+    verification_method: Test
+    verification_reference: TC-001
+    derived_from: SR-001
+    status: Approved
+
+  - id: SUB-011
+    title: DS-101 Key Fill Device Interface
+    subsystem: Crypto Module
+    text: >
+      The Crypto Module shall implement a hardware DS-101 serial port with
+      physical key-switch lockout, supporting loading, verification, and
+      deletion of COMSEC key material via AN/PYQ-10 Simple Key Loader (SKL)
+      and compatible fill devices, with key integrity verified by SHA-256
+      hash comparison after each load.
+    rationale: >
+      DS-101 compliance ensures NSA Type-1 key management chain of custody.
+      SHA-256 verification prevents use of corrupted key material which would
+      cause silent decryption failure.
+    verification_method: Test
+    verification_reference: TC-007
+    derived_from: SR-007
+    status: Approved
+
+  - id: SUB-012
+    title: Zeroisation Circuit
+    subsystem: Crypto Module
+    text: >
+      The Crypto Module shall implement a dedicated hardware zeroisation circuit,
+      accessible via the front-panel ZEROIZE button and remote DS-101 command,
+      that overwrites all key registers with zeros within 500 milliseconds and
+      provides a tamper-evident audit log entry confirming zeroisation.
+    rationale: >
+      Hardware zeroisation is faster and more reliable than software zeroisation.
+      500 ms satisfies SR-007. Audit log supports COMSEC accountability and
+      incident investigation.
+    verification_method: Test
+    verification_reference: TC-007
+    derived_from: SR-007
+    status: Approved

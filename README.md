@@ -1,93 +1,241 @@
-# HBT System Architecture — MBSE Repository
+# HBT System Architecture — MBSE Mini Project
+## Model-Based Systems Engineering Demo: Tactical Communications Node
 
-Model-Based Systems Engineering (MBSE) repository for a tactical communications system. The architecture is captured as structured YAML models with automated generation of SVG diagrams, markdown documentation, and traceability matrices.
+A complete MBSE engineering portfolio demonstrating the full systems engineering
+lifecycle for a tactical military communications system — from stakeholder needs
+through system and subsystem requirements, logical architecture, interface
+definitions, use cases, and a fully-traced verification plan.
+
+**System under study:** Tactical Communications Node (TCN) — a ruggedised,
+man-portable encrypted radio + router + VoIP + crypto unit for forward tactical operations.
+
+---
 
 ## What This Demonstrates
 
-- **Operational Analysis** — mission scenarios, stakeholder needs, and operational exchanges
-- **System Context** — external actors, boundary interfaces, and system scope definition
-- **Logical Architecture** — functional block decomposition with allocated functions
-- **Interface Management** — complete internal/external interface catalog with verification methods
-- **Model-to-Artifact Pipeline** — automated generation of diagrams and documents from the model
+| SE Discipline | Artifact | Location |
+|---|---|---|
+| Operational Analysis | Stakeholder needs (SN-001..SN-008) | `requirements/stakeholder_needs.yaml` |
+| Requirements Engineering | System reqs (SR-001..SR-015) + Subsystem reqs (SUB-001..SUB-012) | `requirements/` |
+| Use Case Modelling | 5 Cockburn-style use cases | `architecture/use_cases.yaml` |
+| Context Modelling | System boundary + external actors (Mermaid) | `architecture/context_diagram.md` |
+| Logical Architecture | Block diagram with data flows (Mermaid) | `architecture/logical_architecture.md` |
+| Behaviour Modelling | State machine: Normal/Degraded/Emergency modes (Mermaid) | `architecture/system_modes.md` |
+| Interface Management | 5 ICDs with protocols, data rates, message formats | `interfaces/` |
+| Verification Planning | 15 test cases, traceability matrix, verification plan | `verification/` |
+| MBSE Tooling | Python parser, traceability checker, doc generator | `src/` |
+| CI/CD Automation | GitHub Actions: tests + traceability report + YAML validation | `.github/workflows/report.yml` |
+
+---
 
 ## Repository Structure
 
 ```
-├── model/
-│   ├── operational/
-│   │   ├── operational_scenarios.yaml    # 4 mission scenarios
-│   │   └── stakeholder_needs.yaml        # 5 stakeholders, 14 needs
-│   ├── system_context/
-│   │   └── system_context.yaml           # 8 external actors, 7 boundary interfaces
-│   ├── logical/
-│   │   └── logical_architecture.yaml     # 9 functional blocks, 11 interfaces
-│   └── interfaces/
-│       └── interface_catalog.yaml        # 9 external + 5 internal interfaces
-├── scripts/
-│   ├── model_loader.py                   # YAML model parser
-│   ├── generate_diagrams.py              # SVG diagram generator
-│   ├── generate_docs.py                  # Markdown documentation generator
-│   └── generate_all.py                   # Master pipeline runner
-├── exports/                              # Generated SVG diagrams
-│   ├── system_context.svg
-│   ├── logical_architecture.svg
-│   └── interface_matrix.svg
-├── generated/                            # Generated documentation
-│   ├── architecture_summary.md
-│   └── traceability_matrix.md
-├── tests/
-│   └── test_model.py                     # Model validation tests (20 tests)
-└── requirements.txt
+hbt-system-architecture-mbse/
+├── README.md
+├── requirements.txt                       # PyYAML, Jinja2, pytest
+├── .github/workflows/report.yml          # CI: tests + traceability report generation
+│
+├── requirements/
+│   ├── stakeholder_needs.yaml            # SN-001..SN-008
+│   ├── system_requirements.yaml          # SR-001..SR-015 (full details + rationale)
+│   ├── subsystem_requirements.yaml       # SUB-001..SUB-012 (per subsystem)
+│   └── requirement_index.csv            # Flat index of all requirements
+│
+├── interfaces/
+│   ├── interface_definitions.yaml        # ICD-001..ICD-005 (RF, IP, Voice, Crypto KF, Power)
+│   └── icd_summary.md                   # Protocol stacks, data rates, message formats
+│
+├── architecture/
+│   ├── use_cases.yaml                    # UC-001..UC-005 (Cockburn format)
+│   ├── context_diagram.md               # Mermaid context diagram (system boundary + actors)
+│   ├── logical_architecture.md          # Mermaid block diagram (subsystems + data flows)
+│   └── system_modes.md                  # Mermaid state machine (Normal/Degraded/Emergency)
+│
+├── verification/
+│   ├── test_cases.yaml                   # TC-001..TC-015 (full procedures + pass criteria)
+│   ├── traceability_matrix.csv          # Every req linked to test case
+│   └── verification_plan.md             # Methods, schedule, resources, risks
+│
+├── src/
+│   ├── mbse_parser.py                    # Loads YAML artifacts into typed Python dataclasses
+│   ├── traceability_checker.py           # 9-check traceability verifier + HTML report generator
+│   └── doc_generator.py                  # Generates Markdown docs from YAML model
+│
+├── results/
+│   ├── architecture_summary.md           # Pre-generated; regenerated by CI on push to main
+│   └── traceability_report.html         # Pre-generated; regenerated by CI on push to main
+│
+├── docs/
+│   └── mission_scenario.md              # "Operation SILENT RIDGE" — scenario walkthrough
+│
+└── tests/
+    └── test_mbse_parser.py              # 40+ pytest unit tests
 ```
+
+---
 
 ## Quick Start
 
+### Prerequisites
+
+- Python 3.10 or later
+- pip
+
+### Installation
+
 ```bash
+git clone <repo-url>
+cd hbt-system-architecture-mbse
 pip install -r requirements.txt
-
-# Validate the model
-pytest tests/ -v
-
-# Generate all artifacts (diagrams + docs)
-python scripts/generate_all.py
 ```
 
-## Generated Artifacts
-
-### SVG Diagrams
-- **System Context Diagram** — shows TCS boundary with all external actors
-- **Logical Architecture** — functional block decomposition with allocated functions
-- **Interface Matrix (N²)** — block-to-block interface connectivity
-
-### Markdown Documents
-- **Architecture Summary** — complete system description with all model views
-- **Traceability Matrix** — maps stakeholder needs → scenarios → blocks → interfaces
-
-## System Under Study
-
-**Tactical Communications System (TCS)** — an integrated, software-defined tactical communications system providing secure voice, data, and video services for dismounted, mounted, and command-post echelons.
-
-### Key Capabilities
-- Multi-band RF (UHF, L-Band, C-Band)
-- Software-defined waveforms (STANAG 4691)
-- MANET mesh networking
-- Type-1 encryption with OTAR
-- Blue force tracking
-- Coalition interoperability via cross-domain gateway
-
-### Operational Scenarios
-1. **FOB Voice & Data** — command post to dismounted patrols
-2. **Convoy Mesh Relay** — ad-hoc mesh during movement
-3. **Urban Building Clearance** — squad-level comms in RF-challenged environments
-4. **Coalition Interoperability** — cross-domain data exchange
-
-## Testing
+### Run Tests
 
 ```bash
 pytest tests/ -v
 ```
 
-20 tests validate model completeness, field presence, ID uniqueness, and structural integrity.
+Expected output: all 40+ tests pass, including the key integration test
+that verifies the model is fully traced end-to-end.
+
+### Run Traceability Checker
+
+```bash
+# Console output
+python src/traceability_checker.py --project-root .
+
+# With HTML report
+python src/traceability_checker.py --project-root . \
+    --report results/traceability_report.html
+```
+
+### Generate Architecture Summary
+
+```bash
+python src/doc_generator.py --project-root . \
+    --output results/architecture_summary.md \
+    --template summary
+```
+
+### Inspect the Model (CLI)
+
+```bash
+# Show model summary
+python src/mbse_parser.py --project-root . --show summary
+
+# List all system requirements
+python src/mbse_parser.py --project-root . --show sr
+
+# List all test cases with durations
+python src/mbse_parser.py --project-root . --show tc
+```
+
+---
+
+## System Overview
+
+### Tactical Communications Node (TCN)
+
+The TCN is a man-portable tactical communications platform providing:
+
+- **Encrypted voice** — MELPe 2400 bps (NATO STANAG 4591) with AES-256-CTR
+- **IP data networking** — IPv4/IPv6 dual-stack, OSPF, MANET mesh
+- **Anti-jam radio** — FHSS/DSSS at 225–512 MHz UHF, ≥100 hops/second
+- **Crypto key management** — DS-101 compatible, hardware zeroisation ≤500 ms
+- **Power management** — 72-hour battery endurance, hot-swap capable
+- **GPS timing** — ≤1 µs UTC synchronisation
+
+### Requirement Chain
+
+```
+Stakeholder Needs (SN-001 to SN-008)
+        │ derived from
+        ▼
+System Requirements (SR-001 to SR-015)
+        │ allocated to
+        ▼
+Subsystem Requirements (SUB-001 to SUB-012)
+        │ verified by
+        ▼
+Test Cases (TC-001 to TC-015)
+```
+
+All 27 links in this chain are validated automatically by the traceability checker.
+
+### Architecture (5 Subsystems)
+
+| Subsystem | Key Function | Requirements |
+|---|---|---|
+| Radio Subsystem | FHSS/DSSS UHF radio, SINCGARS waveform | SR-003, SR-008, SR-010 |
+| Routing Subsystem | MANET (OLSR/AODV), IPv4/IPv6, GPS | SR-004, SR-011, SR-014, SR-015 |
+| VoIP Gateway | MELPe/G.729A, SIP, RTP | SR-002 |
+| Crypto Module | AES-256 HW, DS-101, zeroisation | SR-001, SR-007, SR-009 |
+| Power Management | Hot-swap, 72h endurance, telemetry | SR-005, SR-012, SR-013 |
+
+---
+
+## CI/CD Pipeline
+
+The GitHub Actions workflow (`.github/workflows/report.yml`) runs 4 jobs on
+every push to `main`/`develop` and every PR:
+
+```
+┌───────────────────────────┐
+│  1. test                  │  pytest — 40+ unit tests
+│     ↓                     │
+│  2. traceability          │  traceability_checker.py + HTML report
+│                           │  doc_generator.py — architecture summary
+│  3. validate-yaml         │  Load + count all YAML artifacts
+│  4. validate-ids          │  Check ID sequences (SN/SR/SUB/UC/ICD/TC)
+│     ↓                     │
+│  5. ci-summary (required) │  Blocks merge if any job fails
+└───────────────────────────┘
+```
+
+On push to `main`, the workflow also commits regenerated `results/` files back
+to the repository, keeping the pre-generated reports always up to date.
+
+---
+
+## Mission Scenario
+
+See [`docs/mission_scenario.md`](docs/mission_scenario.md) for a detailed
+operational scenario: *"Operation SILENT RIDGE"* — a forward operating base
+establishing a secure tactical link with battalion HQ under broadband
+jamming conditions.
+
+The scenario traces through:
+- Phase 1: Site establishment (power-up in 53 seconds, key load, first call)
+- Phase 2: EW jamming onset (autonomous DEGRADED mode transition)
+- Phase 3: Link failover (8-second OLSR re-routing, transparent to operator)
+- Phase 4: COMSEC rekey during active contact (175 ms audio dropout)
+- Phase 5: Emergency communications (HQ node destroyed)
+
+---
+
+## Engineering Notes
+
+### YAML Model Design
+Each requirement contains all fields needed for traceability: `id`, `title`,
+`text`, `rationale`, `verification_method`, `verification_reference`,
+`allocated_to`, `derived_from`, and `status`. This enables the parser to
+reconstruct the full derivation chain without external cross-referencing.
+
+### Traceability Checker
+The checker performs 9 distinct checks covering forward (req → TC) and
+backward (TC → req) links, derivation chains (SN → SR → SUB), and matrix
+integrity. It exits with code 1 on any ERROR-level issue, making it suitable
+as a CI gate.
+
+### Python Architecture
+- `MBSEParser` — pure data loading; returns typed dataclasses
+- `TraceabilityChecker` — pure analysis; takes a parser, returns a report
+- `DocGenerator` — pure rendering; takes a parser, returns strings
+
+All three are designed to be importable as library modules, not just CLI tools.
+
+---
 
 ## License
 

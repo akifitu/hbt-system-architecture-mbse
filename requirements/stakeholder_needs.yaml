@@ -1,0 +1,139 @@
+---
+# Stakeholder Needs — Tactical Communications Node
+# Version: 1.0 | Status: Baselined
+# Author: Systems Engineering Team
+# Reference: MIL-STD-498, IEEE 15288
+
+stakeholder_needs:
+  - id: SN-001
+    title: Secure Voice Communications
+    text: >
+      The Forward Operating Base (FOB) operator shall be able to establish
+      encrypted voice communications with Battalion HQ and adjacent units
+      without risk of interception by adversary electronic intelligence assets.
+    stakeholder: Ground Force Commander
+    priority: Critical
+    rationale: >
+      Voice communications are the primary command-and-control channel. Loss of
+      voice security directly compromises operational security and mission
+      execution.
+    source: Operational Requirements Document v2.3, Section 3.1
+    allocated_to_requirements:
+      - SR-001
+      - SR-002
+      - SR-007
+
+  - id: SN-002
+    title: Jam-Resistant Data Links
+    text: >
+      The communications node shall maintain data connectivity to HQ under
+      contested electromagnetic environments, including broadband jamming and
+      directed electronic attack, with no more than 15 seconds of link
+      interruption before automatic re-routing.
+    stakeholder: Signal Corps Officer
+    priority: Critical
+    rationale: >
+      Adversary electronic warfare is a primary threat to tactical networks.
+      Frequency-agile and spread-spectrum operation are required to sustain
+      the data link under jamming.
+    source: Electronic Warfare Threat Assessment Report, Section 4.2
+    allocated_to_requirements:
+      - SR-003
+      - SR-004
+      - SR-008
+
+  - id: SN-003
+    title: Rapid Field Deployment
+    text: >
+      The communications node shall be deployable and fully operational by a
+      two-person team within 10 minutes of arrival at a site, including antenna
+      erection, power-up, and network synchronisation.
+    stakeholder: Logistics Officer
+    priority: High
+    rationale: >
+      Tactical mobility requires frequent displacement. Long setup times expose
+      the unit to detection and attack. The 10-minute threshold aligns with
+      standard move-shoot-communicate doctrine.
+    source: Tactical SOP Rev 4, Para 6.3
+    allocated_to_requirements:
+      - SR-005
+      - SR-006
+
+  - id: SN-004
+    title: Crypto Key Management
+    text: >
+      All cryptographic keys shall be loaded, verified, and zeroised using
+      a standardised fill device interface. Key changeover shall occur without
+      voice service interruption exceeding 2 seconds.
+    stakeholder: Signals Security Officer (SIGSO)
+    priority: Critical
+    rationale: >
+      COMSEC compliance requires controlled key management. Operational
+      continuity demands that rekeying does not break active voice calls.
+    source: COMSEC Policy Directive 7, Section 2
+    allocated_to_requirements:
+      - SR-007
+      - SR-009
+
+  - id: SN-005
+    title: Interoperability with Legacy Systems
+    text: >
+      The node shall interoperate with existing in-service radios (SINCGARS,
+      PRC-152) and IP-based command systems (TACLAN) without gateway hardware
+      modifications.
+    stakeholder: Joint Interoperability Test Command (JITC)
+    priority: High
+    rationale: >
+      Coalition and multi-echelon operations require backward compatibility
+      with fielded equipment to avoid logistics burden and operational gaps.
+    source: Joint Interoperability Requirement JIR-2024-042
+    allocated_to_requirements:
+      - SR-010
+      - SR-011
+
+  - id: SN-006
+    title: Continuous Power Operation
+    text: >
+      The node shall operate continuously for a minimum of 72 hours on a single
+      battery charge or vehicle power supply without degraded performance,
+      and shall support hot-swap of battery modules without shutdown.
+    stakeholder: Maintenance Officer
+    priority: High
+    rationale: >
+      Extended operations require autonomous power management. Hot-swap
+      capability prevents communication blackout during battery replacement.
+    source: Platform Power Budget Analysis, Rev 1.1
+    allocated_to_requirements:
+      - SR-012
+      - SR-013
+
+  - id: SN-007
+    title: Self-Healing Network Topology
+    text: >
+      The tactical network formed by multiple nodes shall automatically
+      re-route traffic around a failed or destroyed node within 30 seconds,
+      without operator intervention.
+    stakeholder: Network Operations Officer
+    priority: High
+    rationale: >
+      Combat attrition will remove nodes from the network. Manual re-routing
+      is too slow and places cognitive burden on operators during contact.
+    source: Network Resilience Study, TRADOC Pamphlet 525-7-8
+    allocated_to_requirements:
+      - SR-004
+      - SR-014
+
+  - id: SN-008
+    title: Position and Timing Synchronisation
+    text: >
+      The node shall maintain GPS-derived position accuracy to within 10 metres
+      CEP and time synchronisation to within 1 microsecond of UTC for
+      network timing and blue force tracking integration.
+    stakeholder: Fire Support Officer
+    priority: Medium
+    rationale: >
+      Precision timing is required for TDMA channel scheduling and blue force
+      tracking accuracy. Position data supports situational awareness overlays.
+    source: Fire Support Integration Requirement FSI-2024-018
+    allocated_to_requirements:
+      - SR-015
